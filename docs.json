@@ -303,6 +303,10 @@
       "destination": "/getting-started/command-line/debugging"
     },
     {
+      "source": "/getting-started/python",
+      "destination": "/python-api"
+    },
+    {
       "source": "/inference-api/reference/inference-api",
       "destination": "/inference-api/reference/chat_completions"
     }
