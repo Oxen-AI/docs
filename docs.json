@@ -59,6 +59,7 @@
             "group": "Developer Tools",
             "pages": [
               "getting-started/install",
+              "getting-started/team-api-keys",
               {
                 "group": "💻 Command Line Interface",
                 "pages": [
