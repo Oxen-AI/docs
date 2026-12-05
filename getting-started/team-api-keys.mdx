@@ -77,6 +77,4 @@ A team admin revokes a key from its row in the list. New requests with that key 
 
 ## Limits
 
-Team keys can't read the team's credit balance or manage keys and team members. They also can't run plain language queries on data frames (text to SQL), which need a person signed in. A route that hasn't been opened to team keys refuses them with a `401` or a `403`.
-
-If the person who made a key deletes their Oxen account, the key keeps working, but it can no longer create repositories or run SQL queries.
+Team keys can't read the team's credit balance, cancel or retry a generation, or manage keys and team members. They also can't run plain language queries on data frames (text to SQL), which need a person signed in. A route that hasn't been opened to team keys refuses them with a `401` or a `403`.
