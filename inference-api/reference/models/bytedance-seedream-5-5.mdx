@@ -648,6 +648,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `background` | `string` | `"auto"` | Transparent renders a PNG with an alpha channel. Auto makes the background transparent when the prompt asks for it. One of: auto, transparent, opaque. |
 | `aspect_ratio` | `string` | `"auto"` | Aspect Ratio One of: auto, 1:1, 4:3, 3:4, 16:9, 9:16, 3:2, 2:3, 21:9. |
 | `image_size` | `object` | &mdash; | Pixel dimensions sent to Seedream, looked up from aspect_ratio and size in the size table below. |
-| `size` | `string` | `"2K"` | Resolution One of: 1K, 2K. |
+| `size` | `string` | `"2K"` | Resolution One of: 1K, 2K, 4K. |
 | `output_format` | `string` | `"png"` | Output image format. One of: png, jpeg. |
 | `watermark` | `boolean` | `false` | Whether to add an 'AI generated' watermark. |
