@@ -73,6 +73,8 @@ def pick_endpoint(model: dict[str, Any]) -> tuple[str, str]:
     inputs = capabilities.get("input") or []
     outputs = capabilities.get("output") or []
 
+    if "decision" in outputs:
+        return "/api/ai/decisions", "decision"
     if "audio" in inputs and "text" in outputs and "video" not in outputs and "image" not in outputs:
         return "/api/ai/audio/transcriptions", "audio_transcribe"
     if "audio" in outputs and "video" not in outputs and "image" not in outputs:
@@ -126,6 +128,8 @@ def example_body(model: dict[str, Any], endpoint_type: str, variant: str = "basi
 
     if endpoint_type == "chat":
         return _chat_example_body(model, variant)
+    if endpoint_type == "decision":
+        return _decision_example_body(model)
 
     required = set(schema.get("required") or [])
     basic = set(schema.get("basic") or [])
@@ -155,6 +159,33 @@ def example_body(model: dict[str, Any], endpoint_type: str, variant: str = "basi
         body["input"] = "Welcome to Oxen"
 
     return body
+
+
+FALLBACK_VIDEO_URL = "https://hub.oxen.ai/api/repos/elau/assets/file/main/videos/20423715-uhd_3840_2160_30fps.mp4"
+
+
+def _decision_example_body(model: dict[str, Any]) -> dict[str, Any]:
+    """A decision request takes no schema fields, so every variant is the same question set."""
+    inputs = (model.get("capabilities") or {}).get("input") or []
+    if "video" in inputs:
+        content: Any = [
+            {"type": "video", "uri": FALLBACK_VIDEO_URL},
+            {"type": "text", "text": "This clip came out of a text to video model."},
+        ]
+    else:
+        content = "The ox walked slowly across the frozen field at dawn."
+    return {
+        "model": model.get("name", ""),
+        "input": content,
+        "questions": {
+            "looks_real": {"type": "noul", "instructions": "Could this pass as real?"},
+            "quality": {
+                "type": "score",
+                "instructions": "Rate the overall quality.",
+                "criteria": ["poor", "fair", "good", "excellent"],
+            },
+        },
+    }
 
 
 # Chat providers don't all accept the same parameter set. Anthropic and Google,
