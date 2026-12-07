@@ -1,0 +1,134 @@
+---
+title: "Decisions"
+description: "Ask a decision model questions about text, images, audio, video, or PDFs, and get a probability for every answer"
+---
+
+A decision model answers questions with probabilities instead of text. You send it an input and a set of named questions, and it returns how likely each possible answer is, all in one call. That makes it a judge you can put a threshold on: is this generated video good enough to keep, which defect does it show most, how does it score on a rubric.
+
+Decision models generate no tokens, so you pay only for the input they read.
+
+## Endpoint
+
+```
+POST /api/ai/decisions
+```
+
+| Model | Reads | Price |
+|---|---|---|
+| `gemini-decision-1` | Text, images, audio, video, and PDFs | $0.13 per 1M input tokens |
+
+A chat model sent here is refused with a 400, and a decision model sent to chat completions gets a 400 that points here.
+
+## Ask a question
+
+```bash
+curl -X POST https://hub.oxen.ai/api/ai/decisions \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-decision-1",
+    "input": [
+      {"type": "video", "uri": "https://hub.oxen.ai/api/repos/YOUR_NAMESPACE/YOUR_REPO/file/main/clip.mp4"},
+      {"type": "text", "text": "This clip came out of a text to video model."}
+    ],
+    "questions": {
+      "looks_real": {"type": "noul", "instructions": "Could this video pass as real camera footage?"},
+      "main_flaw": {
+        "type": "choice",
+        "instructions": "What is the most visible problem in the video?",
+        "criteria": {
+          "none": "No visible problem",
+          "morphing": "Objects or animals change shape unnaturally",
+          "flicker": "Brightness or texture flickers between frames"
+        }
+      },
+      "quality": {
+        "type": "score",
+        "instructions": "Rate the overall visual quality.",
+        "criteria": ["unusable", "poor", "acceptable", "good", "excellent"]
+      }
+    }
+  }'
+```
+
+Output:
+
+```json
+{
+  "answers": {
+    "looks_real": {"type": "noul", "noul": 0.59, "confidence": 0.59},
+    "main_flaw": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.41,
+      "probabilities": {"none": 0.41, "morphing": 0.33, "flicker": 0.26}
+    },
+    "quality": {
+      "type": "score",
+      "score": 2.71,
+      "confidence": 0.32,
+      "legend": {"0": "unusable", "1": "poor", "2": "acceptable", "3": "good", "4": "excellent"},
+      "probabilities": {"0": 0.05, "1": 0.11, "2": 0.22, "3": 0.32, "4": 0.30}
+    }
+  },
+  "usage": {
+    "total_input_tokens": 355,
+    "input_tokens_by_modality": [
+      {"modality": "text", "tokens": 213},
+      {"modality": "image", "tokens": 132},
+      {"modality": "audio", "tokens": 10}
+    ],
+    "total_output_tokens": 0,
+    "total_tokens": 355,
+    "cost": "0.000046150",
+    "currency": "USD"
+  }
+}
+```
+
+## Request
+
+| Field | Type | Description |
+|---|---|---|
+| `model` | string | A decision model. |
+| `input` | string, block, or list of blocks | What the questions are about. Every question reads the same input, and you pay for it once however many questions you ask. |
+| `questions` | object | Questions keyed by a name you choose, 1 to 64 letters, digits, `_` or `-`. Answers come back under the same names. |
+
+### Input
+
+A plain string is text. For anything else, send a block or a list of blocks, which the model reads in order.
+
+| `type` | Fields |
+|---|---|
+| `text` | `text` |
+| `image` | `uri` or `data`, `mime_type`, and optionally `resolution` (`low`, `medium`, `high`, `ultra_high`) |
+| `video` | `uri` or `data`, `mime_type`, and optionally `resolution` (`low`, `medium`, `high`) |
+| `audio` | `uri` or `data`, `mime_type` |
+| `document` | `uri` or `data`, with `mime_type` set to `application/pdf` |
+
+`uri` can be any public URL or a file in an Oxen repository you can read, like `https://hub.oxen.ai/api/repos/YOUR_NAMESPACE/YOUR_REPO/file/main/clip.mp4`. A file in a repository you can't read is refused with a 404 before anything is fetched. Oxen fetches every file itself, so a link with no `mime_type` is fine. Videos over 15 MB are uploaded to the model's provider for you, and smaller files are sent inline. `data` is the file's bytes in base64, and the files sent inline in one request can add up to 100 MB.
+
+### Questions
+
+Every question has a `type` and `instructions`. The model never sees the question's name, so write the whole question in `instructions`.
+
+| `type` | `criteria` | Answer |
+|---|---|---|
+| `noul` | Optional. `{"true_description": "...", "false_description": "..."}` says what counts as yes and no. | `noul` is the probability of yes. |
+| `choice` | Required. An object of 2 to 255 options, each mapped to a description, or to `""` when its name says it all. | `choice` is the most likely option, and `probabilities` has one entry per option. |
+| `score` | Required. A list of levels from lowest to highest. | `score` is the probability weighted average of the level numbers, starting at 0. `probabilities` and `legend` are keyed by level number. |
+
+`confidence` is the probability of the most likely answer.
+
+## Usage and cost
+
+`usage` counts the input tokens the model read, and splits them by modality. Frames of a video and pages of a PDF count as images. `cost` is what the call was charged, in dollars, and the same charge appears on your usage page.
+
+## Errors
+
+| Status | Why |
+|---|---|
+| 400 | The request is missing its model, input, or questions; the model isn't a decision model; a question is malformed; or the model's provider refused the input, as it does for unsafe content. The message says which. |
+| 401 | No API key, or an invalid one. |
+| 403 | The API key can't spend its team's credits, as with a viewer key. |
+| 404 | The model doesn't exist, or a file in the input is in a repository you can't read. |
