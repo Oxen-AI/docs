@@ -16,6 +16,7 @@ POST /api/ai/decisions
 | Model | Reads | Price |
 |---|---|---|
 | `gemini-decision-1` | Text, images, audio, video, and PDFs | $0.13 per 1M input tokens |
+| `jev-1-14` | Text, and PNG or JPEG images | $0.0546 per 1M input tokens |
 
 A chat model sent here is refused with a 400, and a decision model sent to chat completions gets a 400 that points here.
 
@@ -123,6 +124,12 @@ Every question has a `type` and `instructions`. The model never sees the questio
 ## Usage and cost
 
 `usage` counts the input tokens the model read, and splits them by modality. Frames of a video and pages of a PDF count as images. `cost` is what the call was charged, in dollars, and the same charge appears on your usage page.
+
+## Jev
+
+Jev reads text and images only. A video, audio, or PDF in the input is refused with a 400 before anything is sent, and so is a score with more than 10 levels. Its images must be PNG or JPEG, 280 to 1568 pixels on each side. Oxen sends them as they are, and TypeSafe refuses one outside that range.
+
+Jev answers in the same shape with two differences. A `noul` answer has no `confidence`. Its usage doesn't split tokens by modality, so `input_tokens_by_modality` is an empty list, and it counts output tokens, which are free.
 
 ## Errors
 
