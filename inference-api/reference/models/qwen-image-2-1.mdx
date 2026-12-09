@@ -134,7 +134,8 @@ Weights are released under the Qwen Research License, so commercial self-hosting
           "aspect_ratio": "16:9",
           "resolution": "2K",
           "guidance_scale": 1,
-          "output_format": "png"
+          "output_format": "png",
+          "num_inference_steps": 40
         }'
         ```
 
@@ -157,7 +158,8 @@ Weights are released under the Qwen Research License, so commercial self-hosting
                 "aspect_ratio": "16:9",
                 "resolution": "2K",
                 "guidance_scale": 1,
-                "output_format": "png"
+                "output_format": "png",
+                "num_inference_steps": 40
             },
         )
         response.raise_for_status()
@@ -333,7 +335,8 @@ Weights are released under the Qwen Research License, so commercial self-hosting
           "aspect_ratio": "16:9",
           "resolution": "2K",
           "guidance_scale": 1,
-          "output_format": "png"
+          "output_format": "png",
+          "num_inference_steps": 40
         }' | jq -r '.generations[0].generation_id')
 
         # Poll until the generation reaches a terminal status.
@@ -372,7 +375,8 @@ Weights are released under the Qwen Research License, so commercial self-hosting
                 "aspect_ratio": "16:9",
                 "resolution": "2K",
                 "guidance_scale": 1,
-                "output_format": "png"
+                "output_format": "png",
+                "num_inference_steps": 40
             },
         )
         enqueue.raise_for_status()
@@ -558,7 +562,8 @@ Weights are released under the Qwen Research License, so commercial self-hosting
           "aspect_ratio": "16:9",
           "resolution": "2K",
           "guidance_scale": 1,
-          "output_format": "png"
+          "output_format": "png",
+          "num_inference_steps": 40
         }' | jq -r '.generations[0].generation_id')
 
         # Stream the SSE channel, grab the data line that follows a
@@ -594,7 +599,8 @@ Weights are released under the Qwen Research License, so commercial self-hosting
                 "aspect_ratio": "16:9",
                 "resolution": "2K",
                 "guidance_scale": 1,
-                "output_format": "png"
+                "output_format": "png",
+                "num_inference_steps": 40
             },
         )
         enqueue.raise_for_status()
@@ -651,3 +657,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `negative_prompt` | `string` | &mdash; | What to keep out of the image. Only applies when guidance scale is above 1. |
 | `image_size` | `object` | &mdash; | Pixel dimensions sent to fal, derived from aspect_ratio and resolution. |
 | `output_format` | `string` | `"png"` | Output format. PNG and WebP preserve transparency; JPEG fills it with white. One of: png, jpeg, webp. |
+| `num_inference_steps` | `integer` | `40` | Number of denoising steps. Fewer steps finish sooner and lose detail. Range: 4 – 50. |
