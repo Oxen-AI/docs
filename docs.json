@@ -59,6 +59,7 @@
             "group": "Developer Tools",
             "pages": [
               "getting-started/install",
+              "getting-started/team-api-keys",
               {
                 "group": "💻 Command Line Interface",
                 "pages": [
@@ -301,6 +302,10 @@
     {
       "source": "/getting-started/command-line/dev_tools",
       "destination": "/getting-started/command-line/debugging"
+    },
+    {
+      "source": "/getting-started/command-line/push_changes",
+      "destination": "/getting-started/command-line/sync_remote"
     },
     {
       "source": "/getting-started/python",
