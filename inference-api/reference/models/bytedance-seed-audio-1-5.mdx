@@ -1,0 +1,215 @@
+---
+title: "Seed Audio 1.5"
+description: "Scripted dialogue, music and effects, up to 6 min"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try Seed Audio 1.5 in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=bytedance-seed-audio-1-5">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `bytedance-seed-audio-1-5`
+
+ByteDance Seed Audio 1.5 generates complete audio scenes from a prompt: dialogue with emotion and pacing, music, ambience, and sound effects, timed together on one timeline.
+
+A prompt can script several speakers, place each line, sound effect, and music cue at a set time, and run up to six minutes in one generation. To cast the speakers, upload reference clips or pick preset voices, then name each one in the prompt as @Audio 1, @Audio 2 and so on: uploaded clips first, in order, then voices in the order picked. A cast voice stays consistent across long audio. A reference image can set the scene instead. It suits audio dramas, audiobooks, podcasts, ads, and narration, and can return subtitles with the audio.
+
+| Metric         | Value                    |
+|----------------|--------------------------|
+| Max Duration   | 6 minutes                |
+| Multilingual   | Yes (29 languages)       |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=bytedance-seed-audio-1-5) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/audio/speech \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "bytedance-seed-audio-1-5",
+      "prompt": "<prompt>",
+      "input": "Welcome to Oxen"
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/audio/speech",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "bytedance-seed-audio-1-5",
+            "prompt": "<prompt>",
+            "input": "Welcome to Oxen"
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/audio/speech \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "bytedance-seed-audio-1-5",
+      "prompt": "<prompt>",
+      "input_audios": [
+        "https://example.com/audio.mp3"
+      ],
+      "voices": [
+        "<voices_item>"
+      ],
+      "input_image": "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png",
+      "input": "Welcome to Oxen"
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/audio/speech",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "bytedance-seed-audio-1-5",
+            "prompt": "<prompt>",
+            "input_audios": [
+                "https://example.com/audio.mp3"
+            ],
+            "voices": [
+                "<voices_item>"
+            ],
+            "input_image": "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png",
+            "input": "Welcome to Oxen"
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/audio/speech \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "bytedance-seed-audio-1-5",
+      "prompt": "<prompt>",
+      "input_audios": [
+        "https://example.com/audio.mp3"
+      ],
+      "voices": [
+        "<voices_item>"
+      ],
+      "input_image": "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png",
+      "output_format": "mp3",
+      "sample_rate": 44100,
+      "speech_rate": 0,
+      "loudness_rate": 0,
+      "pitch_rate": 0,
+      "watermark": false,
+      "input": "Welcome to Oxen"
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/audio/speech",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "bytedance-seed-audio-1-5",
+            "prompt": "<prompt>",
+            "input_audios": [
+                "https://example.com/audio.mp3"
+            ],
+            "voices": [
+                "<voices_item>"
+            ],
+            "input_image": "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png",
+            "output_format": "mp3",
+            "sample_rate": 44100,
+            "speech_rate": 0,
+            "loudness_rate": 0,
+            "pitch_rate": 0,
+            "watermark": false,
+            "input": "Welcome to Oxen"
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/bytedance-seed-audio-1-5
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `prompt` | `string` | &mdash; | The audio to generate: write out every line and who says it, plus any music, ambience, and sound effects. Name speakers from Reference Audio or Voices as @Audio 1, @Audio 2, for example: @Audio 1, teasing: "You're late again!" |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `input_audios` | `array<string>` | &mdash; | Upload recordings of voices or sounds, then name them in the prompt as @Audio 1, @Audio 2 and so on, in upload order. Any preset voices you pick continue the numbering after these clips. |
+| `voices` | `array<string>` | &mdash; | Pick ready-made speakers, then name them in the prompt as @Audio 1, @Audio 2 and so on, in the order you picked them. If you also upload reference audio, your clips come first and the voices continue the numbering. |
+| `input_image` | `string` | &mdash; | An image whose scene sets the sound and voices. Format: uri. |
+| `output_format` | `string` | `"mp3"` | Output Format One of: mp3, wav, pcm, ogg_opus. |
+| `sample_rate` | `integer` | `44100` | Sample Rate One of: 8000, 16000, 24000, 32000, 44100, 48000. |
+| `speech_rate` | `integer` | `0` | Speed of the speech. 0 leaves it unchanged, -50 is about half speed and 100 about double. Range: -50 – 100. |
+| `loudness_rate` | `integer` | `0` | Loudness of the audio. 0 leaves it unchanged, -50 is about half and 100 about double. Range: -50 – 100. |
+| `pitch_rate` | `integer` | `0` | Pitch shift in semitones. 0 leaves it unchanged. Range: -12 – 12. |
+| `include` | `array<string>` | &mdash; | Subtitle files of the spoken lines to get back with the audio. |
+| `watermark` | `boolean` | `false` | Add an audible AI-generated marker to the end of the audio. |
