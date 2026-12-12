@@ -1,0 +1,141 @@
+---
+title: "Seed Audio 1.5 - Track Separation"
+description: "Split audio into voice, music and effect stems"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try Seed Audio 1.5 - Track Separation in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=bytedance-seed-audio-1-5-track-separation">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `bytedance-seed-audio-1-5-track-separation`
+
+ByteDance Seed Audio 1.5 Track Separation splits an audio clip into up to six tracks, such as each speaker's voice, the music, and the sound effects, following a prompt that names what each track holds.
+
+The prompt sets the split: one track for all speech or one per speaker, music with or without its vocals, or a combined track such as voice and effects together. Each track comes back as its own file, labeled with what the model put in it. Clips can run up to six minutes, and every track is billed for its length.
+
+| Metric         | Value                    |
+|----------------|--------------------------|
+| Max Duration   | 6 minutes                |
+| Max Tracks     | 6                        |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=bytedance-seed-audio-1-5-track-separation) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/audio/speech \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "bytedance-seed-audio-1-5-track-separation",
+      "prompt": "<prompt>",
+      "input_audio": "https://example.com/audio.mp3",
+      "input": "Welcome to Oxen"
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/audio/speech",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "bytedance-seed-audio-1-5-track-separation",
+            "prompt": "<prompt>",
+            "input_audio": "https://example.com/audio.mp3",
+            "input": "Welcome to Oxen"
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/audio/speech \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "bytedance-seed-audio-1-5-track-separation",
+      "prompt": "<prompt>",
+      "input_audio": "https://example.com/audio.mp3",
+      "output_format": "mp3",
+      "sample_rate": 44100,
+      "watermark": false,
+      "input": "Welcome to Oxen"
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/audio/speech",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "bytedance-seed-audio-1-5-track-separation",
+            "prompt": "<prompt>",
+            "input_audio": "https://example.com/audio.mp3",
+            "output_format": "mp3",
+            "sample_rate": 44100,
+            "watermark": false,
+            "input": "Welcome to Oxen"
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/bytedance-seed-audio-1-5-track-separation
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `prompt` | `string` | &mdash; | The tracks to split out, one target per track, such as all speech, the background music, and the sound effects. |
+| `input_audio` | `string` | &mdash; | The audio to split. Format: uri. |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `output_format` | `string` | `"mp3"` | Output Format One of: mp3, wav, pcm, ogg_opus. |
+| `sample_rate` | `integer` | `44100` | Sample Rate One of: 8000, 16000, 24000, 32000, 44100, 48000. |
+| `watermark` | `boolean` | `false` | Add an audible AI-generated marker to the end of the audio. |
