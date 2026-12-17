@@ -20,9 +20,8 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[{"role": "user", "content": "What is Oxen.ai?"}],
-    max_tokens=200,
 )
 
 print(response.choices[0].message.content)
@@ -33,9 +32,8 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
-    "messages": [{"role": "user", "content": "What is Oxen.ai?"}],
-    "max_tokens": 200
+    "model": "claude-sonnet-5-5",
+    "messages": [{"role": "user", "content": "What is Oxen.ai?"}]
   }'
 ```
 
@@ -54,12 +52,14 @@ client = OpenAI(
 )
 
 stream = client.chat.completions.create(
-    model="gemini-3-1-flash-lite-preview",
+    model="gemini-3-8-flash",
     messages=[{"role": "user", "content": "Write a haiku about data"}],
     stream=True,
 )
 
 for chunk in stream:
+    if not chunk.choices:
+        continue  # the last chunk carries only usage
     content = chunk.choices[0].delta.content
     if content:
         print(content, end="", flush=True)
@@ -71,7 +71,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-flash-lite-preview",
+    "model": "gemini-3-8-flash",
     "messages": [{"role": "user", "content": "Write a haiku about data"}],
     "stream": true
   }'
@@ -152,7 +152,7 @@ with open("report.pdf", "rb") as f:
     file_data = "data:application/pdf;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -173,7 +173,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [{
       "role": "user",
       "content": [
@@ -204,7 +204,7 @@ client = OpenAI(
 pdf_url = "https://arxiv.org/pdf/1706.03762"
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -224,7 +224,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [{
       "role": "user",
       "content": [

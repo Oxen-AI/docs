@@ -20,7 +20,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [
       {"role": "user", "content": "What is a great name for an ox?"}
     ]
@@ -37,7 +37,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {"role": "user", "content": "What is a great name for an ox?"}
     ]
@@ -73,7 +73,7 @@ The API returns an OpenAI-compatible JSON response:
   "id": "chatcmpl-af41f027-e4d5-4c4b-ac40-625fb4ebfb1e",
   "object": "chat.completion",
   "created": 1774040155,
-  "model": "claude-sonnet-4-6",
+  "model": "claude-sonnet-5-5",
   "choices": [
     {
       "index": 0,
@@ -107,9 +107,9 @@ The API returns an OpenAI-compatible JSON response:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `model` | string | *required* | Model name, e.g. `"claude-sonnet-4-6"`, `"gpt-5-4-2026-03-05"`, `"gemini-3-1-flash-lite-preview"` |
+| `model` | string | *required* | Model name, e.g. `"claude-sonnet-5-5"`, `"gpt-6-3-astra"`, `"gemini-3-8-flash"` |
 | `messages` | array | *required* | Array of message objects with `role` and `content` |
-| `max_tokens` | integer | model default | Maximum number of tokens to generate |
+| `max_tokens` | integer | model default | Maximum number of tokens to generate. Reasoning models count their thinking toward it, so a low limit can return an empty answer. |
 | `temperature` | float | model default | Sampling temperature (0-2). Lower is more deterministic. |
 | `stream` | boolean | `false` | Enable [streaming](#streaming) with server-sent events |
 
@@ -145,7 +145,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-flash-lite-preview",
+    "model": "gemini-3-8-flash",
     "messages": [
       {"role": "user", "content": "Write a haiku about data."}
     ],
@@ -163,7 +163,7 @@ client = OpenAI(
 )
 
 stream = client.chat.completions.create(
-    model="gemini-3-1-flash-lite-preview",
+    model="gemini-3-8-flash",
     messages=[
         {"role": "user", "content": "Write a haiku about data."}
     ],
@@ -171,7 +171,7 @@ stream = client.chat.completions.create(
 )
 
 for chunk in stream:
-    if chunk.choices[0].delta.content:
+    if chunk.choices and chunk.choices[0].delta.content:
         print(chunk.choices[0].delta.content, end="", flush=True)
 print()
 ```
@@ -181,10 +181,10 @@ print()
 Each SSE line is prefixed with `data: ` and contains a JSON chunk:
 
 ```json
-data: {"id":"chatcmpl-...","object":"chat.completion.chunk","created":1774040190,"model":"gemini-3-1-flash-lite-preview","choices":[{"index":0,"delta":{"content":"hello"},"finish_reason":null}]}
+data: {"id":"chatcmpl-...","object":"chat.completion.chunk","created":1774040190,"model":"gemini-3-8-flash","choices":[{"index":0,"delta":{"content":"hello"},"finish_reason":null}]}
 ```
 
-The stream ends with:
+The last chunk before the end has an empty `choices` list and carries the request's `usage`, so check `choices` before reading from it. The stream ends with:
 
 ```
 data: [DONE]
@@ -192,7 +192,7 @@ data: [DONE]
 
 ## Images
 
-Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-4-6`, and `gemini-3-1-pro-preview`. Send the message `content` as an array of parts, with the image in an `image_url` part. The URL must be publicly accessible, or you can send a local file as a base64 `data:` URL. See [Vision Language Models](/examples/inference/vision_language_models) for a base64 example.
+Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-5-5`, and `gemini-4-neon`. Send the message `content` as an array of parts, with the image in an `image_url` part. The URL must be publicly accessible, or you can send a local file as a base64 `data:` URL. See [Vision Language Models](/examples/inference/vision_language_models) for a base64 example.
 
 <CodeGroup>
 
@@ -201,7 +201,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-pro-preview",
+    "model": "gemini-4-neon",
     "messages": [
       {
         "role": "user",
@@ -224,7 +224,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gemini-4-neon",
     messages=[
         {
             "role": "user",
@@ -245,7 +245,7 @@ print(response.choices[0].message.content)
 
 <Note>
 Only some models accept video and audio, such as `gpt-6-3-astra` and
-`gemini-3-1-pro-preview`. Other models, including Claude, return a `400`. To list
+`gemini-4-neon`. Other models, including Claude, return a `400`. To list
 the models that take video, look for `"video"` (or `"audio"`) in
 `capabilities.input` on the [models endpoint](/inference-api/reference/models/overview):
 
@@ -358,7 +358,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [
       {
         "role": "user",
@@ -385,7 +385,7 @@ with open("report.pdf", "rb") as f:
     file_data = "data:application/pdf;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -414,7 +414,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [
       {
         "role": "user",
@@ -439,7 +439,7 @@ client = OpenAI(
 pdf_url = "https://arxiv.org/pdf/1706.03762"
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -463,7 +463,7 @@ not supported. Inline the file with `file_data` or pass `file_url`.
 ## Audio
 
 Like video, audio works only with models that accept it, such as `gpt-6-3-astra`
-and `gemini-3-1-pro-preview` (see the note under [Video](#video) to list them).
+and `gemini-4-neon` (see the note under [Video](#video) to list them).
 Attach audio with an `audio_url` content part, placed before the text part for
 the best results.
 
@@ -556,7 +556,7 @@ unsupported format returns a `400`:
 |---|---|
 | OpenAI audio models (e.g. `gpt-audio`) | `wav`, `mp3` |
 | `gpt-6-3-astra` | `wav`, `mp3`, `m4a`, `ogg`, `webm` |
-| Gemini models (e.g. `gemini-3-1-pro-preview`) | `wav`, `mp3`, `m4a`, `ogg`, `aac`, `flac` |
+| Gemini models (e.g. `gemini-4-neon`) | `wav`, `mp3`, `m4a`, `ogg`, `aac`, `flac` |
 
 If your code already uses OpenAI's `input_audio` content part, it works here
 unchanged:
@@ -585,7 +585,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-5-4-2026-03-05",
+    "model": "gpt-6-3-astra",
     "messages": [
       {"role": "user", "content": "What is the weather in Paris?"}
     ],
@@ -635,7 +635,7 @@ Example assistant payload (abbreviated):
   ],
   "created": 1774809792,
   "id": "chatcmpl-1ce4aeac-6c34-468a-ba6b-b96c5372a1dc",
-  "model": "gpt-5-4-2026-03-05",
+  "model": "gpt-6-3-astra",
   "object": "chat.completion",
   "usage": {
     "completion_tokens": 67,
@@ -658,7 +658,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-5-4-2026-03-05",
+    "model": "gpt-6-3-astra",
     "messages": [
       {
         "role": "user",
@@ -741,7 +741,7 @@ def get_weather(city: str) -> str:
 
 while True:
     response = client.chat.completions.create(
-        model="gpt-5-4-2026-03-05",
+        model="gpt-6-3-astra",
         messages=messages,
         tools=tools
     )

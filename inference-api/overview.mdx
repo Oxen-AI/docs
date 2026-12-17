@@ -135,7 +135,7 @@ These parameters are accepted across multiple endpoints:
 
 | Parameter | Type | Description |
 |---|---|---|
-| `model` | string | Required. The model to use (e.g. `claude-sonnet-4-6`, `flux-2-dev`, `kling-video-o3-pro-reference-to-video`). |
+| `model` | string | Required. The model to use (e.g. `claude-sonnet-5-5`, `flux-3-1-image`, `muse-video-2-0`). |
 | `response_format` | string | `"url"` (default) returns a hosted URL. `"b64_json"` returns base64-encoded bytes inline. Supported on image and video endpoints. |
 | `target_namespace` | string | Namespace to save results and bill to. Defaults to your user. Can be a team name. |
 
@@ -157,7 +157,7 @@ Get full details for a specific model (including its parameter schema):
 
 ```bash
 curl -H "Authorization: Bearer $OXEN_API_KEY" \
-  "https://hub.oxen.ai/api/ai/models/kling-video-o3-pro-reference-to-video"
+  "https://hub.oxen.ai/api/ai/models/muse-video-2-0"
 ```
 
 The response includes a `request_schema` field with the complete parameter definitions, types, defaults, and constraints for that model.

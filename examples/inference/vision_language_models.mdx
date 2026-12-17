@@ -13,7 +13,7 @@ Here is the [list of supported models](https://www.oxen.ai/ai/models?modalities=
 
 ## Image Understanding
 
-The `/ai/chat/completions` endpoint supports vision language models for image understanding. To send an image, make the message `content` an array of parts and add one with the `image_url` type. Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-4-6`, `gemini-3-1-pro-preview`, and the Qwen3-VL and Qwen3.5 models.
+The `/ai/chat/completions` endpoint supports vision language models for image understanding. To send an image, make the message `content` an array of parts and add one with the `image_url` type. Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-5-5`, `gemini-4-neon`, and `qwen3-8-omni-flash`.
 
 ### Using Image URLs
 
@@ -24,7 +24,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 -H "Authorization: Bearer $OXEN_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-  "model": "gemini-3-1-pro-preview",
+  "model": "gemini-4-neon",
   "messages": [
     {
       "role": "user",
@@ -57,7 +57,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 -H "Authorization: Bearer $OXEN_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-  "model": "claude-sonnet-4-6",
+  "model": "claude-sonnet-5-5",
   "messages": [
     {
       "role": "user",
@@ -105,7 +105,7 @@ base64_image = encode_image("path/to/your/image.jpg")
 
 # Send the request with base64 encoded image
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -135,7 +135,7 @@ To send a video, add a content part with the `video_url` type.
 
 <Note>
 Only some models accept video and audio, such as `gpt-6-3-astra` and
-`gemini-3-1-pro-preview`. Other models, including Claude, return a `400`. To list
+`gemini-4-neon`. Other models, including Claude, return a `400`. To list
 the models that take video, look for `"video"` (or `"audio"`) in
 `capabilities.input` on the [models endpoint](/inference-api/reference/models/overview):
 
@@ -274,7 +274,7 @@ Some of these models, such as `gpt-6-3-astra`, also accept audio. See [Audio](/e
 
 ## Playground Interface
 
-Want to test out prompts without writing any code? You can use the [playground interface](https://www.oxen.ai/ai/models/claude-sonnet-4-6) to chat with a model. This is a great way to kick the tires of a base model or a model you [fine-tuned](/getting-started/fine-tuning) after deploying it.
+Want to test out prompts without writing any code? You can use the [playground interface](https://www.oxen.ai/ai/models/claude-sonnet-5-5) to chat with a model. This is a great way to kick the tires of a base model or a model you [fine-tuned](/getting-started/fine-tuning) after deploying it.
 
 <img alt="Chat Interface" className="rounded-xl" src="/images/inference/image-to-text/playground.png" />
 
