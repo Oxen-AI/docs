@@ -1,11 +1,11 @@
 ---
 title: '👁️ Vision Language Models'
-description: 'Leverage image understanding with the `/ai/chat/completions` endpoint.'
+description: 'Leverage image and video understanding with the `/ai/chat/completions` endpoint.'
 ---
 
 ## What are VLMs?
 
-Vision language models extend the ability of language models to understand image and video data. As input they can accept images and videos as well as a text prompt, and as output they can generate text.
+Vision language models extend the ability of language models to understand image and video data. As input they can accept images and videos as well as a text prompt, and as output they can generate text. Most chat models accept images, while only some accept video.
 
 For example, instead of training a classifier from scratch, you can pass in your list of categories and a description what to look for in the prompt, and let the VLM take care of the rest.
 
@@ -13,7 +13,7 @@ Here is the [list of supported models](https://www.oxen.ai/ai/models?modalities=
 
 ## Image Understanding
 
-The `/ai/chat/completions` endpoint supports vision language models for image understanding. If you want to send an image to a model that supports vision such as Qwen3-VL, Qwen3.5, or Gemini 3 Pro/Flash, you can add a message with the `image_url` type.
+The `/ai/chat/completions` endpoint supports vision language models for image understanding. To send an image, make the message `content` an array of parts and add one with the `image_url` type. Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-5-5`, `gemini-4-neon`, and `qwen3-8-omni-flash`.
 
 ### Using Image URLs
 
@@ -24,7 +24,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 -H "Authorization: Bearer $OXEN_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-  "model": "gemini-3-1-pro-preview",
+  "model": "gemini-4-neon",
   "messages": [
     {
       "role": "user",
@@ -36,7 +36,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
         {
           "type": "image_url",
           "image_url": {
-            "url": "https://oxen.ai/assets/images/homepage/hero-ox.png"
+            "url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"
           }
         }
       ]
@@ -57,7 +57,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 -H "Authorization: Bearer $OXEN_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-  "model": "claude-sonnet-4-6",
+  "model": "claude-sonnet-5-5",
   "messages": [
     {
       "role": "user",
@@ -105,7 +105,7 @@ base64_image = encode_image("path/to/your/image.jpg")
 
 # Send the request with base64 encoded image
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -131,8 +131,19 @@ print(response.choices[0].message.content)
 
 ## Video Understanding
 
-The `/ai/chat/completions` endpoint also supports video understanding through vision language models. To send a video to a model that supports video understanding, you can add a message with the `video_url` type.
+To send a video, add a content part with the `video_url` type.
 
+<Note>
+Only some models accept video and audio, such as `gpt-6-3-astra` and
+`gemini-4-neon`. Other models, including Claude, return a `400`. To list
+the models that take video, look for `"video"` (or `"audio"`) in
+`capabilities.input` on the [models endpoint](/inference-api/reference/models/overview):
+
+```bash
+curl -s -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models \
+  | jq -r '.data[] | select(.capabilities.output == ["text"] and (.capabilities.input | index("video"))) | .id'
+```
+</Note>
 ### Using Video URLs
 
 <CodeGroup>
@@ -142,7 +153,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 -H "Authorization: Bearer $OXEN_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-  "model": "gemini-3-flash-preview",
+  "model": "gpt-6-3-astra",
   "messages": [
     {
       "role": "user",
@@ -154,7 +165,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
         {
           "type": "video_url",
           "video_url": {
-            "url": "https://example.com/path/to/video.mp4"
+            "url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"
           }
         }
       ]
@@ -175,7 +186,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 -H "Authorization: Bearer $OXEN_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-  "model": "gemini-3-flash-preview",
+  "model": "gpt-6-3-astra",
   "messages": [
     {
       "role": "user",
@@ -223,7 +234,7 @@ base64_video = encode_video("path/to/your/video.mp4")
 
 # Send the request with base64 encoded video
 response = client.chat.completions.create(
-    model="gemini-3-flash-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -247,10 +258,23 @@ print(response.choices[0].message.content)
 ```
 </CodeGroup>
 
+### Formats and Limits
+
+Video URLs must be publicly accessible (and unexpired, if presigned).
+
+- **Format:** MP4 works most widely. Many models also accept MOV and WebM.
+- **Size:** limits vary by model. `gpt-6-3-astra` accepts videos up to 512 MB.
+  Gemini models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
+  larger than a few megabytes, since base64 makes the request about a third bigger.
+- **Tool calling:** some models, including `gpt-6-3-astra`, can't take video and
+  `tools` in the same request, and return a `400`. Ask about the video first, then
+  pass the answer along in a request that uses tools.
+
+Some of these models, such as `gpt-6-3-astra`, also accept audio. See [Audio](/examples/inference/chat_completions#audio).
 
 ## Playground Interface
 
-Want to test out prompts without writing any code? You can use the [playground interface](https://www.oxen.ai/ai/models/claude-sonnet-4-6) to chat with a model. This is a great way to kick the tires of a base model or a model you [fine-tuned](/getting-started/fine-tuning) after deploying it.
+Want to test out prompts without writing any code? You can use the [playground interface](https://www.oxen.ai/ai/models/claude-sonnet-5-5) to chat with a model. This is a great way to kick the tires of a base model or a model you [fine-tuned](/getting-started/fine-tuning) after deploying it.
 
 <img alt="Chat Interface" className="rounded-xl" src="/images/inference/image-to-text/playground.png" />
 
