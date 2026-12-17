@@ -1,6 +1,6 @@
 ---
 title: '👁️ Vision Language Models'
-description: 'Leverage image understanding with the `/ai/chat/completions` endpoint.'
+description: 'Leverage image and video understanding with the `/ai/chat/completions` endpoint.'
 ---
 
 ## What are VLMs?
@@ -154,7 +154,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
         {
           "type": "video_url",
           "video_url": {
-            "url": "https://example.com/path/to/video.mp4"
+            "url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"
           }
         }
       ]
@@ -247,6 +247,19 @@ print(response.choices[0].message.content)
 ```
 </CodeGroup>
 
+### Formats and Limits
+
+Video URLs must be publicly accessible (and unexpired, if presigned).
+
+- **Format:** MP4 works most widely. Many models also accept MOV and WebM.
+- **Size:** limits vary by model. OpenAI models accept videos up to 512 MB. Gemini
+  models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
+  larger than a few megabytes, since base64 makes the request about a third bigger.
+- **Tool calling:** some models can't take video and `tools` in the same request,
+  and return a `400`. If that happens, ask about the video first, then pass the
+  answer along in a request that uses tools.
+
+Some models also accept audio on its own. See [Audio](/examples/inference/chat_completions#audio).
 
 ## Playground Interface
 

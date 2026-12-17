@@ -5,7 +5,7 @@ description: "Generate text with language models in minutes"
 
 ## Overview
 
-Generate text responses from language models using the OpenAI-compatible chat completions API. Supports streaming, vision, audio, documents (PDFs), tool calling, and structured output.
+Generate text responses from language models using the OpenAI-compatible chat completions API. Supports streaming, vision, video, audio, documents (PDFs), tool calling, and structured output.
 
 ## Minimal Example
 
@@ -189,6 +189,68 @@ The URL must be publicly accessible (and unexpired, if presigned). Only
 `application/pdf` is supported, and a document must be 24 MB or smaller;
 other inputs return a `400`. See the
 [reference](/inference-api/reference/chat_completions) for details.
+
+## With Video or Audio
+
+Send video with a `video_url` content part, or audio with an `audio_url` content
+part, to a model that supports it:
+
+<CodeGroup>
+
+```python Video
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gemini-3-1-pro-preview",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "video_url", "video_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"}},
+                {"type": "text", "text": "Describe what happens in this video."},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+```python Audio
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gemini-3-1-pro-preview",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "audio_url", "audio_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/guitar.mp3"}},
+                {"type": "text", "text": "What do you hear in this clip?"},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+</CodeGroup>
+
+Both also accept base64 `data:` URLs for local files. See the reference for
+[video](/inference-api/reference/chat_completions#video-understanding) and
+[audio](/inference-api/reference/chat_completions#audio-understanding) formats
+and size limits.
 
 ## What's Next
 

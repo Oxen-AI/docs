@@ -1,6 +1,6 @@
 ---
 title: "Chat Completions"
-description: "Generate text responses from language models with support for streaming, vision, audio, documents, tool calling, and prompt caching"
+description: "Generate text responses from language models with support for streaming, vision, video, audio, documents, tool calling, and prompt caching"
 ---
 
 ## Endpoint
@@ -42,7 +42,7 @@ Each message has a `role` and `content`:
 
 ### Vision (multimodal)
 
-Use a content array to include images or video:
+Use a content array to include images:
 
 ```json
 {
@@ -54,19 +54,42 @@ Use a content array to include images or video:
 }
 ```
 
-Video input:
+Image URLs must be publicly accessible.
+
+### Video understanding
+
+Send video to a model that supports video input with a `video_url` content part:
 
 ```json
 {
   "role": "user",
   "content": [
-    {"type": "text", "text": "Describe this video"},
-    {"type": "video_url", "video_url": {"url": "https://example.com/clip.mp4"}}
+    {"type": "video_url", "video_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"}},
+    {"type": "text", "text": "Describe what happens in this video."}
   ]
 }
 ```
 
-Image and video URLs must be publicly accessible.
+You may also inline the video as a base64
+[data URL](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs):
+
+```json
+{"type": "video_url", "video_url": {"url": "data:video/mp4;base64,AAAAIGZ0eXBpc29t..."}}
+```
+
+The URL must be publicly accessible (and unexpired, if presigned).
+
+- **Format:** MP4 works most widely. Many models also accept MOV and WebM.
+- **Size:** limits vary by model. OpenAI models accept videos up to 512 MB. Gemini
+  models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
+  larger than a few megabytes, since base64 makes the request about a third bigger.
+- **Tool calling:** some models can't take video and `tools` in the same request,
+  and return a `400`. If that happens, ask about the video first, then pass the
+  answer along in a request that uses tools.
+
+To find models that accept audio or video, check for `"audio"` or `"video"` in
+`capabilities.input` on the
+[models endpoint](/inference-api/reference/models/overview).
 
 ### Audio understanding
 
@@ -77,8 +100,8 @@ part:
 {
   "role": "user",
   "content": [
-    {"type": "audio_url", "audio_url": {"url": "https://hub.oxen.ai/api/repos/ox/Oxen-AI-Assets/file/main/audio/DoOrDoNot.m4a"}},
-    {"type": "text", "text": "What is said in this clip?"}
+    {"type": "audio_url", "audio_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/guitar.mp3"}},
+    {"type": "text", "text": "What do you hear in this clip?"}
   ]
 }
 ```
@@ -90,16 +113,25 @@ You may also inline the audio as a base64
 {"type": "audio_url", "audio_url": {"url": "data:audio/mp3;base64,SUQzBAAAAAA..."}}
 ```
 
+OpenAI's `input_audio` content part works too. It takes the base64 data on its
+own, without the `data:` prefix, along with its format:
+
+```json
+{"type": "input_audio", "input_audio": {"data": "SUQzBAAAAAA...", "format": "mp3"}}
+```
+
 The URL must be publicly accessible (and unexpired, if presigned). Audio must be
 20 MB or smaller; larger files return a `400`. Place the audio part before the
 text part for the best results.
 
-<Note>
-**Supported formats vary by provider.** OpenAI audio models (e.g. `gpt-audio`)
-accept only `wav` and `mp3`; an unsupported format returns a `400`. Gemini models
-(e.g. `gemini-3-1-pro-preview`) additionally accept `m4a`, `aac`, `ogg`, and
-`flac`.
-</Note>
+Supported formats vary by model. `wav` and `mp3` work most widely, and an
+unsupported format returns a `400`:
+
+| Models | Accepted audio formats |
+|---|---|
+| OpenAI audio models (e.g. `gpt-audio`) | `wav`, `mp3` |
+| OpenAI models that take audio and video | `wav`, `mp3`, `m4a`, `ogg`, `webm` |
+| Gemini models (e.g. `gemini-3-1-pro-preview`) | `wav`, `mp3`, `m4a`, `ogg`, `aac`, `flac` |
 
 ### Files and documents (PDFs)
 
@@ -368,6 +400,82 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 
 </CodeGroup>
 
+### Understand video
+
+<CodeGroup>
+
+```python Python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gemini-3-1-pro-preview",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "video_url", "video_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"}},
+                {"type": "text", "text": "Describe what happens in this video."},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+```bash cURL
+curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-3-1-pro-preview",
+    "messages": [{
+      "role": "user",
+      "content": [
+        {"type": "video_url", "video_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"}},
+        {"type": "text", "text": "Describe what happens in this video."}
+      ]
+    }]
+  }'
+```
+
+</CodeGroup>
+
+To send a local file, base64-encode it into a `data:` URL:
+
+```python Python
+import base64
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+with open("clip.mp4", "rb") as f:
+    video_url = "data:video/mp4;base64," + base64.standard_b64encode(f.read()).decode()
+
+response = client.chat.completions.create(
+    model="gemini-3-1-pro-preview",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "video_url", "video_url": {"url": video_url}},
+                {"type": "text", "text": "Describe what happens in this video."},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
 ### Understand audio
 
 <CodeGroup>
@@ -386,8 +494,8 @@ response = client.chat.completions.create(
         {
             "role": "user",
             "content": [
-                {"type": "audio_url", "audio_url": {"url": "https://hub.oxen.ai/api/repos/ox/Oxen-AI-Assets/file/main/audio/DoOrDoNot.m4a"}},
-                {"type": "text", "text": "Transcribe this clip and summarize it in one sentence."},
+                {"type": "audio_url", "audio_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/guitar.mp3"}},
+                {"type": "text", "text": "What do you hear in this clip?"},
             ],
         }
     ],
@@ -405,8 +513,8 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
     "messages": [{
       "role": "user",
       "content": [
-        {"type": "audio_url", "audio_url": {"url": "https://hub.oxen.ai/api/repos/ox/Oxen-AI-Assets/file/main/audio/DoOrDoNot.m4a"}},
-        {"type": "text", "text": "Transcribe this clip and summarize it in one sentence."}
+        {"type": "audio_url", "audio_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/guitar.mp3"}},
+        {"type": "text", "text": "What do you hear in this clip?"}
       ]
     }]
   }'
