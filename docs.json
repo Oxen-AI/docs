@@ -60,6 +60,7 @@
             "pages": [
               "getting-started/install",
               "getting-started/team-api-keys",
+              "getting-started/mcp",
               {
                 "group": "💻 Command Line Interface",
                 "pages": [
