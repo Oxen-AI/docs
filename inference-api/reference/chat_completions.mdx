@@ -1,6 +1,6 @@
 ---
 title: "Chat Completions"
-description: "Generate text responses from language models with support for streaming, vision, video, audio, documents, tool calling, and prompt caching"
+description: "Generate text responses from language models with support for streaming, image, video, audio, and document input, tool calling, and prompt caching"
 ---
 
 ## Endpoint
@@ -42,7 +42,9 @@ Each message has a `role` and `content`:
 
 ### Image understanding
 
-Use a content array to include images:
+Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-4-6`, and
+`gemini-3-1-pro-preview`. Send the message `content` as an array of parts, with
+the image in an `image_url` part:
 
 ```json
 {
@@ -54,11 +56,31 @@ Use a content array to include images:
 }
 ```
 
-Image URLs must be publicly accessible.
+The URL must be publicly accessible (and unexpired, if presigned). To send a
+local file, inline it as a base64
+[data URL](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs):
+
+```json
+{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."}}
+```
+
+See [Understand an image](#understand-an-image) for a full example.
 
 ### Video understanding
 
-Send video to a model that supports video input with a `video_url` content part:
+<Note>
+Only some models accept video and audio, such as `gpt-6-3-astra` and
+`gemini-3-1-pro-preview`. Other models, including Claude, return a `400`. To list
+the models that take video, look for `"video"` (or `"audio"`) in
+`capabilities.input` on the [models endpoint](/inference-api/reference/models/overview):
+
+```bash
+curl -s -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models \
+  | jq -r '.data[] | select(.capabilities.output == ["text"] and (.capabilities.input | index("video"))) | .id'
+```
+</Note>
+
+Send video in a `video_url` content part:
 
 ```json
 {
@@ -80,21 +102,19 @@ You may also inline the video as a base64
 The URL must be publicly accessible (and unexpired, if presigned).
 
 - **Format:** MP4 works most widely. Many models also accept MOV and WebM.
-- **Size:** limits vary by model. OpenAI models accept videos up to 512 MB. Gemini
-  models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
+- **Size:** limits vary by model. `gpt-6-3-astra` accepts videos up to 512 MB.
+  Gemini models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
   larger than a few megabytes, since base64 makes the request about a third bigger.
-- **Tool calling:** some models can't take video and `tools` in the same request,
-  and return a `400`. If that happens, ask about the video first, then pass the
-  answer along in a request that uses tools.
-
-To find models that accept audio or video, check for `"audio"` or `"video"` in
-`capabilities.input` on the
-[models endpoint](/inference-api/reference/models/overview).
+- **Tool calling:** some models, including `gpt-6-3-astra`, can't take video and
+  `tools` in the same request, and return a `400`. Ask about the video first, then
+  pass the answer along in a request that uses tools.
 
 ### Audio understanding
 
-Send audio to a model that supports audio input with an `audio_url` content
-part:
+Like video, audio works only with models that accept it, such as `gpt-6-3-astra`
+and `gemini-3-1-pro-preview` (see the note under
+[Video understanding](#video-understanding) to list them). Send audio in an
+`audio_url` content part:
 
 ```json
 {
@@ -130,7 +150,7 @@ unsupported format returns a `400`:
 | Models | Accepted audio formats |
 |---|---|
 | OpenAI audio models (e.g. `gpt-audio`) | `wav`, `mp3` |
-| OpenAI models that take audio and video | `wav`, `mp3`, `m4a`, `ogg`, `webm` |
+| `gpt-6-3-astra` | `wav`, `mp3`, `m4a`, `ogg`, `webm` |
 | Gemini models (e.g. `gemini-3-1-pro-preview`) | `wav`, `mp3`, `m4a`, `ogg`, `aac`, `flac` |
 
 ### Files and documents (PDFs)
@@ -349,6 +369,82 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 `usage` may also include `prompt_tokens_details.cached_tokens`. See
 [Prompt caching](#prompt-caching).
 
+### Understand an image
+
+<CodeGroup>
+
+```python Python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"}},
+                {"type": "text", "text": "What is in this image?"},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+```bash cURL
+curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-6-3-astra",
+    "messages": [{
+      "role": "user",
+      "content": [
+        {"type": "image_url", "image_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"}},
+        {"type": "text", "text": "What is in this image?"}
+      ]
+    }]
+  }'
+```
+
+</CodeGroup>
+
+To send a local file, base64-encode it into a `data:` URL:
+
+```python Python
+import base64
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+with open("photo.jpg", "rb") as f:
+    image_url = "data:image/jpeg;base64," + base64.standard_b64encode(f.read()).decode()
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": image_url}},
+                {"type": "text", "text": "What is in this image?"},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
 ### Analyze a PDF
 
 <CodeGroup>
@@ -402,6 +498,8 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 
 ### Understand video
 
+Use a model that accepts video, such as `gpt-6-3-astra`.
+
 <CodeGroup>
 
 ```python Python
@@ -413,7 +511,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -433,7 +531,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-pro-preview",
+    "model": "gpt-6-3-astra",
     "messages": [{
       "role": "user",
       "content": [
@@ -461,7 +559,7 @@ with open("clip.mp4", "rb") as f:
     video_url = "data:video/mp4;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -478,6 +576,8 @@ print(response.choices[0].message.content)
 
 ### Understand audio
 
+Use a model that accepts audio, such as `gpt-6-3-astra`.
+
 <CodeGroup>
 
 ```python Python
@@ -489,7 +589,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -509,7 +609,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-pro-preview",
+    "model": "gpt-6-3-astra",
     "messages": [{
       "role": "user",
       "content": [
@@ -537,7 +637,7 @@ with open("clip.mp3", "rb") as f:
     audio_url = "data:audio/mp3;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",

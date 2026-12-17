@@ -190,9 +190,9 @@ The stream ends with:
 data: [DONE]
 ```
 
-## Vision
+## Images
 
-Models that support vision (such as `gemini-3-1-pro-preview` or `claude-sonnet-4-6`) accept images in the `messages` array. For full details and examples including base64 encoding, see [Vision Language Models](/examples/inference/vision_language_models).
+Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-4-6`, and `gemini-3-1-pro-preview`. Send the message `content` as an array of parts, with the image in an `image_url` part. The URL must be publicly accessible, or you can send a local file as a base64 `data:` URL. See [Vision Language Models](/examples/inference/vision_language_models) for a base64 example.
 
 <CodeGroup>
 
@@ -207,7 +207,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
         "role": "user",
         "content": [
           {"type": "text", "text": "What is in this image?"},
-          {"type": "image_url", "image_url": {"url": "https://oxen.ai/assets/images/homepage/hero-ox.png"}}
+          {"type": "image_url", "image_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"}}
         ]
       }
     ]
@@ -230,7 +230,7 @@ response = client.chat.completions.create(
             "role": "user",
             "content": [
                 {"type": "text", "text": "What is in this image?"},
-                {"type": "image_url", "image_url": {"url": "https://oxen.ai/assets/images/homepage/hero-ox.png"}},
+                {"type": "image_url", "image_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"}},
             ],
         }
     ]
@@ -243,8 +243,19 @@ print(response.choices[0].message.content)
 
 ## Video
 
-Attach video with a `video_url` content part to a model that supports video
-input (such as `gemini-3-1-pro-preview`).
+<Note>
+Only some models accept video and audio, such as `gpt-6-3-astra` and
+`gemini-3-1-pro-preview`. Other models, including Claude, return a `400`. To list
+the models that take video, look for `"video"` (or `"audio"`) in
+`capabilities.input` on the [models endpoint](/inference-api/reference/models/overview):
+
+```bash
+curl -s -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models \
+  | jq -r '.data[] | select(.capabilities.output == ["text"] and (.capabilities.input | index("video"))) | .id'
+```
+</Note>
+
+Attach video with a `video_url` content part:
 
 <CodeGroup>
 
@@ -253,7 +264,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-pro-preview",
+    "model": "gpt-6-3-astra",
     "messages": [{
       "role": "user",
       "content": [
@@ -274,7 +285,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -308,7 +319,7 @@ with open("clip.mp4", "rb") as f:
     video_url = "data:video/mp4;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -326,12 +337,12 @@ print(response.choices[0].message.content)
 The URL must be publicly accessible (and unexpired, if presigned).
 
 - **Format:** MP4 works most widely. Many models also accept MOV and WebM.
-- **Size:** limits vary by model. OpenAI models accept videos up to 512 MB. Gemini
-  models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
+- **Size:** limits vary by model. `gpt-6-3-astra` accepts videos up to 512 MB.
+  Gemini models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
   larger than a few megabytes, since base64 makes the request about a third bigger.
-- **Tool calling:** some models can't take video and `tools` in the same request,
-  and return a `400`. If that happens, ask about the video first, then pass the
-  answer along in a request that uses tools.
+- **Tool calling:** some models, including `gpt-6-3-astra`, can't take video and
+  `tools` in the same request, and return a `400`. Ask about the video first, then
+  pass the answer along in a request that uses tools.
 
 ## Documents (PDFs)
 
@@ -451,9 +462,10 @@ not supported. Inline the file with `file_data` or pass `file_url`.
 
 ## Audio
 
-Attach audio with an `audio_url` content part to a model that supports audio
-input (such as `gemini-3-1-pro-preview`).
-Place the audio part before the text part for the best results.
+Like video, audio works only with models that accept it, such as `gpt-6-3-astra`
+and `gemini-3-1-pro-preview` (see the note under [Video](#video) to list them).
+Attach audio with an `audio_url` content part, placed before the text part for
+the best results.
 
 <CodeGroup>
 
@@ -462,7 +474,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-pro-preview",
+    "model": "gpt-6-3-astra",
     "messages": [
       {
         "role": "user",
@@ -485,7 +497,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -519,7 +531,7 @@ with open("clip.mp3", "rb") as f:
     audio_url = "data:audio/mp3;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -543,7 +555,7 @@ unsupported format returns a `400`:
 | Models | Accepted audio formats |
 |---|---|
 | OpenAI audio models (e.g. `gpt-audio`) | `wav`, `mp3` |
-| OpenAI models that take audio and video | `wav`, `mp3`, `m4a`, `ogg`, `webm` |
+| `gpt-6-3-astra` | `wav`, `mp3`, `m4a`, `ogg`, `webm` |
 | Gemini models (e.g. `gemini-3-1-pro-preview`) | `wav`, `mp3`, `m4a`, `ogg`, `aac`, `flac` |
 
 If your code already uses OpenAI's `input_audio` content part, it works here

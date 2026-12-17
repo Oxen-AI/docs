@@ -5,7 +5,7 @@ description: 'Leverage image and video understanding with the `/ai/chat/completi
 
 ## What are VLMs?
 
-Vision language models extend the ability of language models to understand image and video data. As input they can accept images and videos as well as a text prompt, and as output they can generate text.
+Vision language models extend the ability of language models to understand image and video data. As input they can accept images and videos as well as a text prompt, and as output they can generate text. Most chat models accept images, while only some accept video.
 
 For example, instead of training a classifier from scratch, you can pass in your list of categories and a description what to look for in the prompt, and let the VLM take care of the rest.
 
@@ -13,7 +13,7 @@ Here is the [list of supported models](https://www.oxen.ai/ai/models?modalities=
 
 ## Image Understanding
 
-The `/ai/chat/completions` endpoint supports vision language models for image understanding. If you want to send an image to a model that supports vision such as Qwen3-VL, Qwen3.5, or Gemini 3 Pro/Flash, you can add a message with the `image_url` type.
+The `/ai/chat/completions` endpoint supports vision language models for image understanding. To send an image, make the message `content` an array of parts and add one with the `image_url` type. Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-4-6`, `gemini-3-1-pro-preview`, and the Qwen3-VL and Qwen3.5 models.
 
 ### Using Image URLs
 
@@ -36,7 +36,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
         {
           "type": "image_url",
           "image_url": {
-            "url": "https://oxen.ai/assets/images/homepage/hero-ox.png"
+            "url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"
           }
         }
       ]
@@ -131,8 +131,19 @@ print(response.choices[0].message.content)
 
 ## Video Understanding
 
-The `/ai/chat/completions` endpoint also supports video understanding through vision language models. To send a video to a model that supports video understanding, you can add a message with the `video_url` type.
+To send a video, add a content part with the `video_url` type.
 
+<Note>
+Only some models accept video and audio, such as `gpt-6-3-astra` and
+`gemini-3-1-pro-preview`. Other models, including Claude, return a `400`. To list
+the models that take video, look for `"video"` (or `"audio"`) in
+`capabilities.input` on the [models endpoint](/inference-api/reference/models/overview):
+
+```bash
+curl -s -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models \
+  | jq -r '.data[] | select(.capabilities.output == ["text"] and (.capabilities.input | index("video"))) | .id'
+```
+</Note>
 ### Using Video URLs
 
 <CodeGroup>
@@ -142,7 +153,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 -H "Authorization: Bearer $OXEN_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-  "model": "gemini-3-flash-preview",
+  "model": "gpt-6-3-astra",
   "messages": [
     {
       "role": "user",
@@ -175,7 +186,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 -H "Authorization: Bearer $OXEN_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-  "model": "gemini-3-flash-preview",
+  "model": "gpt-6-3-astra",
   "messages": [
     {
       "role": "user",
@@ -223,7 +234,7 @@ base64_video = encode_video("path/to/your/video.mp4")
 
 # Send the request with base64 encoded video
 response = client.chat.completions.create(
-    model="gemini-3-flash-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -252,14 +263,14 @@ print(response.choices[0].message.content)
 Video URLs must be publicly accessible (and unexpired, if presigned).
 
 - **Format:** MP4 works most widely. Many models also accept MOV and WebM.
-- **Size:** limits vary by model. OpenAI models accept videos up to 512 MB. Gemini
-  models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
+- **Size:** limits vary by model. `gpt-6-3-astra` accepts videos up to 512 MB.
+  Gemini models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
   larger than a few megabytes, since base64 makes the request about a third bigger.
-- **Tool calling:** some models can't take video and `tools` in the same request,
-  and return a `400`. If that happens, ask about the video first, then pass the
-  answer along in a request that uses tools.
+- **Tool calling:** some models, including `gpt-6-3-astra`, can't take video and
+  `tools` in the same request, and return a `400`. Ask about the video first, then
+  pass the answer along in a request that uses tools.
 
-Some models also accept audio on its own. See [Audio](/examples/inference/chat_completions#audio).
+Some of these models, such as `gpt-6-3-astra`, also accept audio. See [Audio](/examples/inference/chat_completions#audio).
 
 ## Playground Interface
 
