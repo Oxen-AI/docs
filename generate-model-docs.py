@@ -777,7 +777,7 @@ def render_page(model: dict[str, Any], workbench_base: str) -> str:
             "## Request parameters",
             "",
             "This model follows the standard OpenAI chat completions request body. See the"
-            " [chat completions reference](../inference-api.mdx) for the full parameter list.",
+            " [chat completions reference](/inference-api/reference/chat_completions) for the full parameter list.",
         ]
 
     body_md += [""]
