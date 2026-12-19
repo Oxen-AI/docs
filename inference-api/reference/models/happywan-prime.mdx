@@ -1,6 +1,6 @@
 ---
 title: "HappyWan Prime"
-description: "Faster HappyWan at a higher price"
+description: "Faster HappyWan with 4K output"
 ---
 
 <CardGroup cols={1}>
@@ -11,11 +11,11 @@ description: "Faster HappyWan at a higher price"
 
 **Model ID:** `happywan-prime`
 
-HappyWan Prime is the speed-optimized tier of HappyWan, Alibaba's all-in-one video generation model. It has the same capabilities as HappyWan with a shorter wait, at a higher price per second. It generates 2 to 45 second clips at up to 1080P in a single pass, with generated audio on by default, and a smart duration mode lets the model pick the length from the prompt. It works from a prompt alone, from a first and last frame, or from references.
+HappyWan Prime is the speed-optimized tier of HappyWan, Alibaba's all-in-one video generation model. It has the same capabilities as HappyWan with a shorter wait, at a higher price per second, and adds 4K output in 10-bit color. It generates 2 to 45 second clips at 480P to 4K in a single pass, with generated audio on by default, and a smart duration mode lets the model pick the length from the prompt. It works from a prompt alone, from a first and last frame, or from references.
 
 It accepts up to 50 images, 10 video clips, and 10 audio clips as combined references for appearance, motion, and voice. With a reference video it can also edit that video from a prompt or extend it, forwards or backwards.
 
-Each second of reference video is billed at 60% of the output's per-second rate, on top of the output's length.
+Each second of reference video is billed at about 60% of the output's per-second rate, on top of the output's length.
 
 ## Example request
 
@@ -788,7 +788,7 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `input_audios` | `array<string>` | &mdash; | Reference audio used as a voice or sound reference. Order maps to @Audio1, @Audio2, etc. in the prompt, e.g. "using the voice from @Audio1". |
 | `generate_audio` | `boolean` | `true` | Whether the model generates sound for the video. Pricing is the same either way. |
 | `aspect_ratio` | `string` | `"adaptive"` | Aspect Ratio One of: adaptive, 21:9, 16:9, 4:3, 1:1, 3:4, 9:16. |
-| `resolution` | `string` | `"1080P"` | Resolution One of: 480P, 720P, 1080P. |
+| `resolution` | `string` | `"1080P"` | Resolution One of: 480P, 720P, 1080P, 4K. |
 | `duration` | `integer` | `5` | Duration Range: 2 – 45. |
 | `output_format` | `string` | `"mp4"` | Container format of the output video. One of: mp4, mov. |
 | `watermark` | `boolean` | `false` | Adds an 'AI generated' watermark to the bottom-right corner. |
