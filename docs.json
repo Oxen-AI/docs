@@ -265,5 +265,55 @@
     "posthog": {
       "apiKey": "phc_Do6VnS78puWwBQuPcJ7TkjixBZwsV4Xxc3ABHVNvjmE"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/concepts/workspaces",
+      "destination": "/examples/data/workspaces"
+    },
+    {
+      "source": "/concepts/workspace",
+      "destination": "/examples/data/workspaces"
+    },
+    {
+      "source": "/concepts/remote-workspace",
+      "destination": "/examples/data/workspaces"
+    },
+    {
+      "source": "/features/performance",
+      "destination": "/examples/data/performance"
+    },
+    {
+      "source": "/concepts/performance",
+      "destination": "/concepts/performance_100k"
+    },
+    {
+      "source": "/getting-started/versioning",
+      "destination": "/examples/data/versioning"
+    },
+    {
+      "source": "/getting-started/datasets",
+      "destination": "/examples/data/datasets"
+    },
+    {
+      "source": "/getting-started/command-line/config",
+      "destination": "/getting-started/command-line/setup"
+    },
+    {
+      "source": "/getting-started/command-line/dev_tools",
+      "destination": "/getting-started/command-line/debugging"
+    },
+    {
+      "source": "/getting-started/command-line/push_changes",
+      "destination": "/getting-started/command-line/sync_remote"
+    },
+    {
+      "source": "/getting-started/python",
+      "destination": "/python-api"
+    },
+    {
+      "source": "/inference-api/reference/inference-api",
+      "destination": "/inference-api/reference/chat_completions"
+    }
+  ]
 }
