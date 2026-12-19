@@ -79,7 +79,7 @@ Choose 16:9, 9:16, 1:1, 4:3, 3:4, or 21:9 framing. Describe the scene, visual st
           "aspect_ratio": "16:9",
           "resolution": "1080p",
           "dynamic_range": "sdr",
-          "duration": 5
+          "duration": "auto"
         }'
         ```
 
@@ -99,7 +99,7 @@ Choose 16:9, 9:16, 1:1, 4:3, 3:4, or 21:9 framing. Describe the scene, visual st
                 "aspect_ratio": "16:9",
                 "resolution": "1080p",
                 "dynamic_range": "sdr",
-                "duration": 5
+                "duration": "auto"
             },
         )
         response.raise_for_status()
@@ -199,7 +199,7 @@ Choose 16:9, 9:16, 1:1, 4:3, 3:4, or 21:9 framing. Describe the scene, visual st
           "aspect_ratio": "16:9",
           "resolution": "1080p",
           "dynamic_range": "sdr",
-          "duration": 5
+          "duration": "auto"
         }' | jq -r '.generations[0].generation_id')
 
         # Poll until the generation reaches a terminal status.
@@ -235,7 +235,7 @@ Choose 16:9, 9:16, 1:1, 4:3, 3:4, or 21:9 framing. Describe the scene, visual st
                 "aspect_ratio": "16:9",
                 "resolution": "1080p",
                 "dynamic_range": "sdr",
-                "duration": 5
+                "duration": "auto"
             },
         )
         enqueue.raise_for_status()
@@ -347,7 +347,7 @@ Choose 16:9, 9:16, 1:1, 4:3, 3:4, or 21:9 framing. Describe the scene, visual st
           "aspect_ratio": "16:9",
           "resolution": "1080p",
           "dynamic_range": "sdr",
-          "duration": 5
+          "duration": "auto"
         }' | jq -r '.generations[0].generation_id')
 
         # Stream the SSE channel, grab the data line that follows a
@@ -380,7 +380,7 @@ Choose 16:9, 9:16, 1:1, 4:3, 3:4, or 21:9 framing. Describe the scene, visual st
                 "aspect_ratio": "16:9",
                 "resolution": "1080p",
                 "dynamic_range": "sdr",
-                "duration": 5
+                "duration": "auto"
             },
         )
         enqueue.raise_for_status()
@@ -433,4 +433,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `aspect_ratio` | `string` | `"16:9"` | Aspect Ratio One of: 16:9, 9:16, 1:1, 4:3, 3:4, 21:9. |
 | `resolution` | `string` | `"1080p"` | Resolution One of: 720p, 1080p, 4k. |
 | `dynamic_range` | `string` | `"sdr"` | HDR renders 10-bit video with a wider range of color and brightness. One of: sdr, hdr. |
-| `duration` | `integer` | `5` | Duration (seconds) Range: 3 – 30. |
+| `duration` | `['integer', 'string']` | `"auto"` | Duration Range: 3 – 30. |

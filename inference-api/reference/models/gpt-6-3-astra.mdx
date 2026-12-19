@@ -1,0 +1,76 @@
+---
+title: "GPT 6.3 Astra"
+description: "Agentic coding and professional work, 1M context"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try GPT 6.3 Astra in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=gpt-6-3-astra">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `gpt-6-3-astra`
+
+GPT 6.3 Astra is OpenAI's GPT-6 generation reasoning model for complex software engineering, long-running agentic work, and professional tasks, and it succeeds GPT 6 Astra at a lower per-token price. OpenAI highlights gains in code migration and cross-platform porting, such as translating DirectX and Vulkan shaders to Metal, and reports strong results on terminal-based coding tasks.
+
+It accepts text, images, audio, and video. It transcribes and answers questions about recordings, and it watches a video by choosing which parts to look at and listen to. It supports configurable reasoning effort (low, medium, high, xhigh, and max, with medium as the default), streaming, structured outputs, and function calling, with the web search, file search, image generation, code interpreter, hosted shell, apply patch, skills, computer use, MCP, and tool search tools. It suits financial modeling, legal analysis, and engineering work such as turning 3D models into 2D drawings and laying out circuit boards.
+
+Astra is classified at the Critical level for cybersecurity under OpenAI's Preparedness Framework, and High for biological and chemical capability and AI self-improvement. Safety classifiers can refuse requests in those domains, including some legitimate security work.
+
+| Metric             | Value              |
+|--------------------|--------------------|
+| Context Length     | 1,050,000 tokens   |
+| Max Output Tokens  | 128,000 tokens     |
+| Knowledge Cutoff   | May 18, 2026       |
+| Multilingual       | Yes                |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=gpt-6-3-astra) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://hub.oxen.ai/api/ai/audio/transcriptions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -d '{
+  "model": "gpt-6-3-astra",
+  "audio_url": "https://example.com/audio.mp3"
+}'
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://hub.oxen.ai/api/ai/audio/transcriptions",
+    headers={
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+    },
+    json={
+        "model": "gpt-6-3-astra",
+        "audio_url": "https://example.com/audio.mp3"
+    },
+)
+response.raise_for_status()
+print(response.json())
+```
+
+</CodeGroup>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/gpt-6-3-astra
+```
+
+## Request parameters
+
+This model follows the standard OpenAI chat completions request body. See the [chat completions reference](../inference-api.mdx) for the full parameter list.
