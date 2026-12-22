@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import quote
@@ -41,6 +42,9 @@ FALLBACK_VIDEO_URL = (
 )
 # No model currently ships a default audio URL; keep a generic placeholder.
 FALLBACK_AUDIO_URL = "https://example.com/audio.mp3"
+
+DECISION_TABLE_START = "{/* Models table, written by generate-model-docs.py */}"
+DECISION_TABLE_END = "{/* End of models table */}"
 
 SLUG_UNSAFE = re.compile(r"[^A-Za-z0-9_-]+")
 
@@ -159,9 +163,6 @@ def example_body(model: dict[str, Any], endpoint_type: str, variant: str = "basi
         body["input"] = "Welcome to Oxen"
 
     return body
-
-
-FALLBACK_VIDEO_URL = "https://hub.oxen.ai/api/repos/elau/assets/file/main/videos/20423715-uhd_3840_2160_30fps.mp4"
 
 
 def _decision_example_body(model: dict[str, Any]) -> dict[str, Any]:
@@ -851,6 +852,35 @@ def write_pages(models: list[dict[str, Any]], output_dir: Path, workbench_base: 
     return written
 
 
+def render_decision_models_table(models: list[dict[str, Any]]) -> str:
+    rows = ["| Model | Reads | Price per 1M input tokens |", "|---|---|---|"]
+    for model in sorted(models, key=lambda model: model["name"]):
+        name = model["name"]
+        reads = ", ".join(model["capabilities"]["input"]).capitalize()
+        price = Decimal(str(model["input_cost_per_token"])) * 1_000_000
+        cents_or_finer = max(2, -price.normalize().as_tuple().exponent)
+        rows.append(f"| [`{name}`](https://www.oxen.ai/ai/models/{name}) | {reads} | ${price:.{cents_or_finer}f} |")
+    return "\n".join(rows)
+
+
+def write_decision_models_table(models: list[dict[str, Any]], page: Path) -> None:
+    """Refresh the models table inside the hand-written decisions page."""
+    decision_models = [
+        model
+        for model in iter_inference_models(models)
+        if "decision" in ((model.get("capabilities") or {}).get("output") or [])
+    ]
+    # A Hub that doesn't serve decision models yet shouldn't blank the page's table.
+    if not decision_models:
+        print(f"No decision models found, left {page} alone", file=sys.stderr)
+        return
+
+    before, rest = page.read_text().split(DECISION_TABLE_START)
+    _, after = rest.split(DECISION_TABLE_END)
+    table = render_decision_models_table(decision_models)
+    page.write_text(f"{before}{DECISION_TABLE_START}\n\n{table}\n\n{DECISION_TABLE_END}{after}")
+
+
 def _developer_label(model: dict[str, Any]) -> str:
     """Pick a display label to bucket a model under on the index page."""
     dev = model.get("developer")
@@ -952,6 +982,11 @@ def main() -> None:
         default="inference-api/reference/models",
         help="Doc path prefix used when linking to generated pages from the index.",
     )
+    parser.add_argument(
+        "--decisions-page",
+        default="inference-api/reference/decisions.mdx",
+        help="Path to the decisions page, whose models table is refreshed in place.",
+    )
     args = parser.parse_args()
 
     models = load_models(args)
@@ -966,6 +1001,8 @@ def main() -> None:
         index_path = Path(args.index_path)
         write_index_page(written, index_path, args.nav_prefix)
         print(f"Wrote index page {index_path}", file=sys.stderr)
+
+    write_decision_models_table(models, Path(args.decisions_page))
 
 
 if __name__ == "__main__":

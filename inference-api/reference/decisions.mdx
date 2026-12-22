@@ -3,15 +3,7 @@ title: "Decisions"
 description: "Ask a decision model questions about text, images, audio, video, or PDFs, and get a probability for every answer"
 ---
 
-{/*
-Maintainers: this page goes out of date quickly, because decision models are new and their providers change them often.
-Check it against the model registry whenever a decision model is added, replaced, or repriced.
-The models table and the Jev section, with its image limits, will go stale first.
-*/}
-
 A decision model answers questions with probabilities instead of text. You send it an input and a set of named questions, and it returns how likely each possible answer is, all in one call. That makes it a judge you can put a threshold on: is this generated video good enough to keep, which defect does it show most, how does it score on a rubric.
-
-Decision models generate no tokens, so you pay only for the input they read.
 
 ## Endpoint
 
@@ -19,10 +11,16 @@ Decision models generate no tokens, so you pay only for the input they read.
 POST /api/ai/decisions
 ```
 
-| Model | Reads | Price |
+{/* Models table, written by generate-model-docs.py */}
+
+| Model | Reads | Price per 1M input tokens |
 |---|---|---|
-| `gemini-decision-1` | Text, images, audio, video, and PDFs | $0.13 per 1M input tokens |
-| `jev-1-16` | Text, and PNG or JPEG images | $0.0546 per 1M input tokens |
+| [`gemini-decision-1`](https://www.oxen.ai/ai/models/gemini-decision-1) | Text, image, audio, video, document | $0.13 |
+| [`jev-1-16`](https://www.oxen.ai/ai/models/jev-1-16) | Text, image | $0.0546 |
+
+{/* End of models table */}
+
+Each model's page has its limits, like the image sizes it takes.
 
 A chat model sent here is refused with a 400, and a decision model sent to chat completions gets a 400 that points here.
 
@@ -125,17 +123,11 @@ Every question has a `type` and `instructions`. The model never sees the questio
 | `choice` | Required. An object of 2 to 255 options, each mapped to a description, or to `""` when its name says it all. | `choice` is the most likely option, and `probabilities` has one entry per option. |
 | `score` | Required. A list of levels from lowest to highest. | `score` is the probability weighted average of the level numbers, starting at 0. `probabilities` and `legend` are keyed by level number. |
 
-`confidence` is the probability of the most likely answer.
+`confidence` is the probability of the most likely answer. Some models leave it out of `noul` answers.
 
 ## Usage and cost
 
-`usage` counts the input tokens the model read, and splits them by modality. Frames of a video and pages of a PDF count as images. `cost` is what the call was charged, in dollars, and the same charge appears on your usage page. Your own team pays unless you name another one you can spend for in `target_namespace`.
-
-## Jev
-
-Jev reads text and images only. A video, audio, or PDF in the input is refused with a 400 before anything is sent, and so is a score with more than 10 levels. Its images must be PNG or JPEG, 280 to 1568 pixels on each side. Oxen sends them as they are, and TypeSafe refuses one outside that range.
-
-Jev answers in the same shape with two differences. A `noul` answer has no `confidence`. Its usage doesn't split tokens by modality, so `input_tokens_by_modality` is an empty list, and it counts output tokens, which are free.
+`usage` counts the input tokens the model read, and splits them by modality when the model's provider reports that. Frames of a video and pages of a PDF count as images. `cost` is what the call was charged, in dollars, and the same charge appears on your usage page. Your own team pays unless you name another one you can spend for in `target_namespace`.
 
 ## Errors
 
