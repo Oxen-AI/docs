@@ -3,6 +3,12 @@ title: "Decisions"
 description: "Ask a decision model questions about text, images, audio, video, or PDFs, and get a probability for every answer"
 ---
 
+{/*
+Maintainers: this page goes out of date quickly, because decision models are new and their providers change them often.
+Check it against the model registry whenever a decision model is added, replaced, or repriced.
+The models table and the Jev section, with its image limits, will go stale first.
+*/}
+
 A decision model answers questions with probabilities instead of text. You send it an input and a set of named questions, and it returns how likely each possible answer is, all in one call. That makes it a judge you can put a threshold on: is this generated video good enough to keep, which defect does it show most, how does it score on a rubric.
 
 Decision models generate no tokens, so you pay only for the input they read.
