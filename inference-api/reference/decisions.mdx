@@ -16,7 +16,7 @@ POST /api/ai/decisions
 | Model | Reads | Price |
 |---|---|---|
 | `gemini-decision-1` | Text, images, audio, video, and PDFs | $0.13 per 1M input tokens |
-| `jev-1-14` | Text, and PNG or JPEG images | $0.0546 per 1M input tokens |
+| `jev-1-16` | Text, and PNG or JPEG images | $0.0546 per 1M input tokens |
 
 A chat model sent here is refused with a 400, and a decision model sent to chat completions gets a 400 that points here.
 
@@ -123,7 +123,7 @@ Every question has a `type` and `instructions`. The model never sees the questio
 
 ## Usage and cost
 
-`usage` counts the input tokens the model read, and splits them by modality. Frames of a video and pages of a PDF count as images. `cost` is what the call was charged, in dollars, and the same charge appears on your usage page.
+`usage` counts the input tokens the model read, and splits them by modality. Frames of a video and pages of a PDF count as images. `cost` is what the call was charged, in dollars, and the same charge appears on your usage page. Your own team pays unless you name another one you can spend for in `target_namespace`.
 
 ## Jev
 
