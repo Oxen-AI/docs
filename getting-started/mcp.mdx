@@ -1,0 +1,328 @@
+---
+title: '🔌 MCP Server'
+description: 'Give Claude, Codex, or your own agent tools to work with your Oxen projects and generate media.'
+---
+
+Oxen.ai runs a remote [MCP](https://modelcontextprotocol.io) server. Connect an agent to it and the agent can read and write files in your projects, and generate images, video, and audio with Oxen's models.
+
+| | |
+|---|---|
+| URL | `https://hub.oxen.ai/mcp` |
+| Transport | Streamable HTTP |
+| Authentication | `Authorization: Bearer YOUR_API_KEY` |
+
+## Before you start
+
+- **Access.** MCP is turned on per account. If yours doesn't have it yet, the server answers `403` with `MCP isn't enabled for this account.` Ask us on [Discord](https://discord.com/invite/s3tBEn7Ptg) to turn it on.
+- **A personal API key.** Copy it from your [account settings](https://oxen.ai/settings/profile). OAuth sign-in isn't available yet, and [team API keys](/getting-started/team-api-keys) don't work with MCP.
+
+Put the key in an environment variable. The examples on this page read it from there.
+
+```bash
+export OXEN_API_KEY="YOUR_API_KEY"
+```
+
+Add that line to your shell profile to keep it set in new terminals.
+
+<Warning>
+The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. Never commit your key, and [set a spending limit](#limit-spending) before you let an agent run unattended.
+</Warning>
+
+## Claude
+
+### Claude Code
+
+```bash
+claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp \
+  --header 'Authorization: Bearer ${OXEN_API_KEY}'
+```
+
+Keep the single quotes. They save the variable's name in Claude Code's config instead of the key itself, so `OXEN_API_KEY` has to be set whenever you start `claude`. `--scope user` makes the server available in all your projects.
+
+Check the connection:
+
+```bash
+claude mcp list
+```
+
+Output:
+
+```
+oxen: https://hub.oxen.ai/mcp (HTTP) - ✔ Connected
+```
+
+To share the setup with your team, commit a `.mcp.json` at the root of your code repository instead. Each person uses their own key.
+
+```json .mcp.json
+{
+  "mcpServers": {
+    "oxen": {
+      "type": "http",
+      "url": "https://hub.oxen.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${OXEN_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Claude Code asks you to approve a project's servers the first time you run `claude` there.
+
+### Claude web and desktop apps
+
+Add Oxen as a custom connector, following [Claude's connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp):
+
+1. Enter `https://hub.oxen.ai/mcp` as the server URL.
+2. Choose **API key** as the sign-in method.
+3. Choose **Authorization: Bearer** as the header, and paste your key without the word `Bearer`.
+
+On Claude Team and Enterprise plans, everyone who uses the connector shares the key it was set up with, so they all act as that key's owner on Oxen.
+
+## Codex
+
+```bash
+codex mcp add oxen --url https://hub.oxen.ai/mcp \
+  --bearer-token-env-var OXEN_API_KEY
+```
+
+This adds the server to `~/.codex/config.toml`. We recommend adding the last two settings by hand:
+
+```toml ~/.codex/config.toml
+[mcp_servers.oxen]
+url = "https://hub.oxen.ai/mcp"
+bearer_token_env_var = "OXEN_API_KEY"
+# Codex gives up on a call after 60 seconds by default. Oxen allows up to 2 minutes.
+tool_timeout_sec = 120
+# Ask before any tool that isn't read only, such as generate or delete_file.
+default_tools_approval_mode = "writes"
+```
+
+Codex stores the variable's name, not the key, so `OXEN_API_KEY` has to be set whenever you start `codex`. Run `codex mcp list` to see the saved server, or `/mcp` inside Codex to see its tools.
+
+## Your own harness
+
+Any MCP client that supports Streamable HTTP and custom headers can connect.
+
+### Python
+
+Use the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), version 2 or later.
+
+```bash
+pip install "mcp>=2.3"
+```
+
+```python
+import asyncio
+import os
+
+import httpx2
+from mcp import Client
+from mcp.client.streamable_http import streamable_http_client
+
+URL = "https://hub.oxen.ai/mcp"
+
+
+async def main():
+    headers = {"Authorization": f"Bearer {os.environ['OXEN_API_KEY']}"}
+
+    async with httpx2.AsyncClient(headers=headers, timeout=120) as http:
+        async with Client(streamable_http_client(URL, http_client=http)) as client:
+            # Pass these names, descriptions, and input schemas to your model
+            tools = await client.list_tools()
+            for tool in tools.tools:
+                print(tool.name)
+
+            # Run the tool your model picked
+            result = await client.call_tool("list_projects", {})
+            print(result.is_error, result.content)
+
+
+asyncio.run(main())
+```
+
+When a tool fails, the result has `is_error` set and its text says what went wrong. Pass that text back to your model so it can correct the call. Each tool also has a `readOnlyHint` annotation, which you can use to decide which calls need a person's approval.
+
+### Claude API
+
+With Claude's [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector), Claude calls Oxen's tools from Anthropic's servers and you don't need an MCP client. It calls them without asking you first, so this example allows only tools that don't change files or spend credits.
+
+```python
+import os
+
+import anthropic
+
+client = anthropic.Anthropic()
+
+response = client.beta.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=2000,
+    betas=["mcp-client-2025-11-20"],
+    messages=[{"role": "user", "content": "Which Oxen video models are cheapest?"}],
+    mcp_servers=[
+        {
+            "type": "url",
+            "name": "oxen",
+            "url": "https://hub.oxen.ai/mcp",
+            "authorization_token": os.environ["OXEN_API_KEY"],
+        }
+    ],
+    tools=[
+        {
+            "type": "mcp_toolset",
+            "mcp_server_name": "oxen",
+            "default_config": {"enabled": False},
+            "configs": {
+                "list_models": {"enabled": True},
+                "get_model_schema": {"enabled": True},
+                "estimate_cost": {"enabled": True},
+            },
+        }
+    ],
+)
+
+print(response.content)
+```
+
+### Raw HTTP
+
+The server supports MCP's stateless `2026-07-28` revision, so one request is enough to call a tool. It also supports the earlier session-based revisions, which start with `initialize`.
+
+```bash
+curl https://hub.oxen.ai/mcp \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "MCP-Protocol-Version: 2026-07-28" \
+  -H "Mcp-Method: tools/call" \
+  -H "Mcp-Name: get_credits" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "get_credits",
+      "arguments": {},
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {"name": "my-agent", "version": "1.0"}
+      }
+    }
+  }'
+```
+
+The response is either JSON or a server-sent event with the JSON on its `data:` line, so handle both.
+
+## Choose a project
+
+File and generation tools work in one project per connection. A project is an Oxen repository, named `namespace/name`, and you need write access to it, even to read files. Name it in the URL:
+
+```
+https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
+```
+
+Without `project`, the connection uses your [default project](#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
+
+You can work in up to 10 projects over MCP in any 24 hours.
+
+## Limit spending
+
+Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** by default. It covers everything your agents spend over MCP, across all clients and projects. Use `spend_cap` in the URL to set a lower limit, in dollars, for one connection:
+
+```
+https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
+```
+
+The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. If other agents have already spent $5, a connection with `spend_cap=5` can't generate anything. A `spend_cap` above your account's limit has no effect.
+
+<Note>
+Quote the URL in a shell command when it has options, because `?` and `&` are special characters there.
+</Note>
+
+The limit is a guardrail, not an exact ceiling. Some models can't be priced before they run, and one of those renders can go past it.
+
+### Account settings
+
+Set your account's limit and default project through the API:
+
+```bash
+curl -X PUT https://hub.oxen.ai/api/mcp/settings \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"spend_limit_usd": 25, "default_project": "YOUR_NAMESPACE/YOUR_REPO"}'
+```
+
+Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `list_projects` | Lists your projects and your teams', with your access to each |
+| `get_credits` | Shows your credits and each of your teams' |
+| `list_dir` | Lists a folder |
+| `glob` | Finds files by path pattern, such as `shots/**/*.png` |
+| `find_files` | Finds files by subject, from their names and the prompts that made them |
+| `read_file` | Reads text, and the text of PDF, Word, and PowerPoint files. It doesn't return an image's pixels. |
+| `write_file` | Creates or overwrites a text file |
+| `copy_file` | Copies a file |
+| `move_file` | Moves or renames files and folders |
+| `delete_file` | Deletes a file |
+| `list_models` | Lists image, video, and audio models with their prices |
+| `get_model_schema` | Gets a model's parameters |
+| `estimate_cost` | Prices generations, and checks them against your spending limit |
+| `generate` | Starts a render. **Costs credits.** |
+| `await_renders` | Waits for renders and saves the finished files |
+
+Models billed by running time, such as custom deployments, can't be used over MCP. A render is charged to the project's owner: you for a personal project, or the team for a team's project.
+
+### Generate media
+
+Agents usually work this out from the tool descriptions. If you're writing your own harness, the order is:
+
+1. `list_models` to pick a model, then `get_model_schema` for its parameters.
+2. `estimate_cost` to check the price.
+3. `generate` with `model`, `params`, and an `output_path`. Media inputs in `params` are paths of files in the project. It returns a `render_id` right away, before the render is done.
+4. `await_renders` with that `render_id`. It waits up to 50 seconds, so call it again until the render finishes. The file isn't saved to the project until you collect it this way.
+
+Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another.
+
+Try it with a prompt like this:
+
+```
+Using Oxen, find a cheap image model, tell me what one image costs, and wait for my OK.
+Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
+```
+
+## Commit the agent's work
+
+The agent's changes, including its renders, are staged in a [workspace](/examples/data/workspaces) on your project's default branch. The agent can read them back, but they aren't on the branch until you commit them, and there's no MCP tool for that yet.
+
+To commit them yourself, run these in a local clone of the project. First find the workspace, whose name starts with `agent-`:
+
+```bash
+oxen workspace list
+```
+
+Then use that full name to review its changes and commit them:
+
+```bash
+oxen workspace status --workspace-name agent-WORKSPACE_ID
+oxen workspace commit --workspace-name agent-WORKSPACE_ID --branch main -m "Add agent's work"
+```
+
+The workspace stays open after the commit, so the agent can keep working in it. Wait for running renders to finish and be collected before you commit, or they'll be left for the next one.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| `401` `Send an Oxen API key as a bearer token.` | The key is missing, wrong, or revoked, or it's a team key. Check that `OXEN_API_KEY` is set in the shell that started your client. |
+| `403` `MCP isn't enabled for this account.` | Ask us on [Discord](https://discord.com/invite/s3tBEn7Ptg) to turn it on. |
+| `403` `Verify your email to use this account.` | Open the link we emailed you. |
+| `400` about `spend_cap` | Use a plain dollar amount, such as `5` or `2.50`. |
+| `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
+| `There's no project ... you can open` | Check the `project` in your URL. It has to be `namespace/name`, for a project you can open. |
+| `The agent needs write access to this project.` | Ask the project's owner for write access, or use another project. |
+| The client tries to sign in with OAuth | It isn't sending the key. Set the `Authorization` header in its configuration. |
