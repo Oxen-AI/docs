@@ -1,6 +1,6 @@
 ---
 title: "Chat Completions"
-description: "Generate text responses from language models with support for streaming, vision, audio, documents, tool calling, and prompt caching"
+description: "Generate text responses from language models with support for streaming, image, video, audio, and document input, tool calling, and prompt caching"
 ---
 
 ## Endpoint
@@ -15,10 +15,10 @@ Compatible with the OpenAI chat completions format. Supports streaming, multimod
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `model` | string | **yes** | -- | Model name (e.g. `claude-sonnet-4-6`, `gpt-5-4-2026-03-05`, `gemini-3-1-flash-lite-preview`) |
+| `model` | string | **yes** | -- | Model name (e.g. `claude-sonnet-5-5`, `gpt-6-3-astra`, `gemini-3-8-flash`) |
 | `messages` | array | **yes** | -- | Array of message objects. Must not be empty. |
 | `stream` | boolean | no | `false` | Stream the response as server-sent events. |
-| `max_tokens` | integer | no | varies | Maximum tokens in the response. |
+| `max_tokens` | integer | no | varies | Maximum tokens in the response. Reasoning models count their thinking toward it, so a low limit can return an empty answer with `finish_reason` `"length"`. |
 | `temperature` | number | no | varies | Sampling temperature (0-2). |
 | `top_p` | number | no | -- | Nucleus sampling parameter. |
 | `frequency_penalty` | number | no | -- | Penalize repeated tokens. |
@@ -40,9 +40,11 @@ Each message has a `role` and `content`:
 ]
 ```
 
-### Vision (multimodal)
+### Image understanding
 
-Use a content array to include images or video:
+Most chat models accept images, such as `gpt-6-3-astra`, `claude-sonnet-5-5`, and
+`gemini-4-neon`. Send the message `content` as an array of parts, with
+the image in an `image_url` part:
 
 ```json
 {
@@ -54,31 +56,72 @@ Use a content array to include images or video:
 }
 ```
 
-Video input:
+The URL must be publicly accessible (and unexpired, if presigned). To send a
+local file, inline it as a base64
+[data URL](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs):
+
+```json
+{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."}}
+```
+
+See [Understand an image](#understand-an-image) for a full example.
+
+### Video understanding
+
+<Note>
+Only some models accept video and audio, such as `gpt-6-3-astra` and
+`gemini-4-neon`. Other models, including Claude, return a `400`. To list
+the models that take video, look for `"video"` (or `"audio"`) in
+`capabilities.input` on the [models endpoint](/inference-api/reference/models/overview):
+
+```bash
+curl -s -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models \
+  | jq -r '.data[] | select(.capabilities.output == ["text"] and (.capabilities.input | index("video"))) | .id'
+```
+</Note>
+
+Send video in a `video_url` content part:
 
 ```json
 {
   "role": "user",
   "content": [
-    {"type": "text", "text": "Describe this video"},
-    {"type": "video_url", "video_url": {"url": "https://example.com/clip.mp4"}}
+    {"type": "video_url", "video_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"}},
+    {"type": "text", "text": "Describe what happens in this video."}
   ]
 }
 ```
 
-Image and video URLs must be publicly accessible.
+You may also inline the video as a base64
+[data URL](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs):
+
+```json
+{"type": "video_url", "video_url": {"url": "data:video/mp4;base64,AAAAIGZ0eXBpc29t..."}}
+```
+
+The URL must be publicly accessible (and unexpired, if presigned).
+
+- **Format:** MP4 works most widely. Many models also accept MOV and WebM.
+- **Size:** limits vary by model. `gpt-6-3-astra` accepts videos up to 512 MB.
+  Gemini models accept up to 15 MB from a URL. Prefer a URL over base64 for anything
+  larger than a few megabytes, since base64 makes the request about a third bigger.
+- **Tool calling:** some models, including `gpt-6-3-astra`, can't take video and
+  `tools` in the same request, and return a `400`. Ask about the video first, then
+  pass the answer along in a request that uses tools.
 
 ### Audio understanding
 
-Send audio to a model that supports audio input with an `audio_url` content
-part:
+Like video, audio works only with models that accept it, such as `gpt-6-3-astra`
+and `gemini-4-neon` (see the note under
+[Video understanding](#video-understanding) to list them). Send audio in an
+`audio_url` content part:
 
 ```json
 {
   "role": "user",
   "content": [
-    {"type": "audio_url", "audio_url": {"url": "https://hub.oxen.ai/api/repos/ox/Oxen-AI-Assets/file/main/audio/DoOrDoNot.m4a"}},
-    {"type": "text", "text": "What is said in this clip?"}
+    {"type": "audio_url", "audio_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/guitar.mp3"}},
+    {"type": "text", "text": "What do you hear in this clip?"}
   ]
 }
 ```
@@ -90,16 +133,25 @@ You may also inline the audio as a base64
 {"type": "audio_url", "audio_url": {"url": "data:audio/mp3;base64,SUQzBAAAAAA..."}}
 ```
 
+OpenAI's `input_audio` content part works too. It takes the base64 data on its
+own, without the `data:` prefix, along with its format:
+
+```json
+{"type": "input_audio", "input_audio": {"data": "SUQzBAAAAAA...", "format": "mp3"}}
+```
+
 The URL must be publicly accessible (and unexpired, if presigned). Audio must be
 20 MB or smaller; larger files return a `400`. Place the audio part before the
 text part for the best results.
 
-<Note>
-**Supported formats vary by provider.** OpenAI audio models (e.g. `gpt-audio`)
-accept only `wav` and `mp3`; an unsupported format returns a `400`. Gemini models
-(e.g. `gemini-3-1-pro-preview`) additionally accept `m4a`, `aac`, `ogg`, and
-`flac`.
-</Note>
+Supported formats vary by model. `wav` and `mp3` work most widely, and an
+unsupported format returns a `400`:
+
+| Models | Accepted audio formats |
+|---|---|
+| OpenAI audio models (e.g. `gpt-audio`) | `wav`, `mp3` |
+| `gpt-6-3-astra` | `wav`, `mp3`, `m4a`, `ogg`, `webm` |
+| Gemini models (e.g. `gemini-4-neon`) | `wav`, `mp3`, `m4a`, `ogg`, `aac`, `flac` |
 
 ### Files and documents (PDFs)
 
@@ -228,7 +280,7 @@ system_prompt = open("support_policy.md").read()
 
 for question in ["How do I reset my password?", "Can I change my billing date?"]:
     response = client.chat.completions.create(
-        model="claude-sonnet-4-6",
+        model="claude-sonnet-5-5",
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": question},
@@ -263,7 +315,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[{"role": "user", "content": "Say hello in exactly 3 words."}],
     max_tokens=50,
     temperature=0.1,
@@ -277,7 +329,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [{"role": "user", "content": "Say hello in exactly 3 words."}],
     "max_tokens": 50,
     "temperature": 0.1
@@ -293,7 +345,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   "id": "chatcmpl-97eab7db-fe67-4b29-900c-ed5260c654d4",
   "object": "chat.completion",
   "created": 1775090332,
-  "model": "claude-sonnet-4-6",
+  "model": "claude-sonnet-5-5",
   "choices": [
     {
       "index": 0,
@@ -317,6 +369,82 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 `usage` may also include `prompt_tokens_details.cached_tokens`. See
 [Prompt caching](#prompt-caching).
 
+### Understand an image
+
+<CodeGroup>
+
+```python Python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"}},
+                {"type": "text", "text": "What is in this image?"},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+```bash cURL
+curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-6-3-astra",
+    "messages": [{
+      "role": "user",
+      "content": [
+        {"type": "image_url", "image_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"}},
+        {"type": "text", "text": "What is in this image?"}
+      ]
+    }]
+  }'
+```
+
+</CodeGroup>
+
+To send a local file, base64-encode it into a `data:` URL:
+
+```python Python
+import base64
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+with open("photo.jpg", "rb") as f:
+    image_url = "data:image/jpeg;base64," + base64.standard_b64encode(f.read()).decode()
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": image_url}},
+                {"type": "text", "text": "What is in this image?"},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
 ### Analyze a PDF
 
 <CodeGroup>
@@ -334,7 +462,7 @@ with open("report.pdf", "rb") as f:
     file_data = "data:application/pdf;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -355,7 +483,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [{
       "role": "user",
       "content": [
@@ -368,7 +496,9 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 
 </CodeGroup>
 
-### Understand audio
+### Understand video
+
+Use a model that accepts video, such as `gpt-6-3-astra`.
 
 <CodeGroup>
 
@@ -381,13 +511,13 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
             "content": [
-                {"type": "audio_url", "audio_url": {"url": "https://hub.oxen.ai/api/repos/ox/Oxen-AI-Assets/file/main/audio/DoOrDoNot.m4a"}},
-                {"type": "text", "text": "Transcribe this clip and summarize it in one sentence."},
+                {"type": "video_url", "video_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"}},
+                {"type": "text", "text": "Describe what happens in this video."},
             ],
         }
     ],
@@ -401,12 +531,90 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-pro-preview",
+    "model": "gpt-6-3-astra",
     "messages": [{
       "role": "user",
       "content": [
-        {"type": "audio_url", "audio_url": {"url": "https://hub.oxen.ai/api/repos/ox/Oxen-AI-Assets/file/main/audio/DoOrDoNot.m4a"}},
-        {"type": "text", "text": "Transcribe this clip and summarize it in one sentence."}
+        {"type": "video_url", "video_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"}},
+        {"type": "text", "text": "Describe what happens in this video."}
+      ]
+    }]
+  }'
+```
+
+</CodeGroup>
+
+To send a local file, base64-encode it into a `data:` URL:
+
+```python Python
+import base64
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+with open("clip.mp4", "rb") as f:
+    video_url = "data:video/mp4;base64," + base64.standard_b64encode(f.read()).decode()
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "video_url", "video_url": {"url": video_url}},
+                {"type": "text", "text": "Describe what happens in this video."},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+### Understand audio
+
+Use a model that accepts audio, such as `gpt-6-3-astra`.
+
+<CodeGroup>
+
+```python Python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "audio_url", "audio_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/guitar.mp3"}},
+                {"type": "text", "text": "What do you hear in this clip?"},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+```bash cURL
+curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-6-3-astra",
+    "messages": [{
+      "role": "user",
+      "content": [
+        {"type": "audio_url", "audio_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/guitar.mp3"}},
+        {"type": "text", "text": "What do you hear in this clip?"}
       ]
     }]
   }'
@@ -429,7 +637,7 @@ with open("clip.mp3", "rb") as f:
     audio_url = "data:audio/mp3;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="gemini-3-1-pro-preview",
+    model="gpt-6-3-astra",
     messages=[
         {
             "role": "user",
@@ -457,12 +665,14 @@ client = OpenAI(
 )
 
 stream = client.chat.completions.create(
-    model="gemini-3-1-flash-lite-preview",
+    model="gemini-3-8-flash",
     messages=[{"role": "user", "content": "Say hello"}],
     stream=True,
 )
 
 for chunk in stream:
+    if not chunk.choices:
+        continue  # the last chunk carries only usage
     content = chunk.choices[0].delta.content
     if content:
         print(content, end="", flush=True)
@@ -474,7 +684,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-flash-lite-preview",
+    "model": "gemini-3-8-flash",
     "messages": [{"role": "user", "content": "Say hello"}],
     "stream": true
   }'
@@ -485,12 +695,17 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
 Returns server-sent events. Each chunk has a `delta` instead of a full `message`:
 
 ```
-data: {"choices":[{"delta":{"content":"Hello"},"finish_reason":null,"index":0}],"created":1775090334,"id":"chatcmpl-...","model":"gemini-3-1-flash-lite-preview","object":"chat.completion.chunk"}
+data: {"choices":[{"delta":{"content":"Hello"},"finish_reason":null,"index":0}],"created":1775090334,"id":"chatcmpl-...","model":"gemini-3-8-flash","object":"chat.completion.chunk"}
 
 data: {"choices":[{"delta":{"content":" there"},"finish_reason":null,"index":0}],...}
 
+data: {"choices":[],"usage":{"prompt_tokens":4,"completion_tokens":2,"total_tokens":6,"cost":"0.000010000","currency":"USD"},...}
+
 data: [DONE]
 ```
+
+The last chunk before `[DONE]` has an empty `choices` list and carries the
+request's `usage`, so check `choices` before reading from it.
 
 ### Tool calling
 
@@ -505,7 +720,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gpt-5-4-2026-03-05",
+    model="gpt-6-3-astra",
     messages=[
         {"role": "system", "content": "Use tools when appropriate."},
         {"role": "user", "content": "What is the weather in San Francisco?"},
@@ -533,7 +748,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-5-4-2026-03-05",
+    "model": "gpt-6-3-astra",
     "messages": [
       {"role": "system", "content": "Use tools when appropriate."},
       {"role": "user", "content": "What is the weather in San Francisco?"}
@@ -591,7 +806,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gpt-5-4-2026-03-05",
+    model="gpt-6-3-astra",
     messages=[{"role": "user", "content": "List 3 colors as a JSON array"}],
     response_format={"type": "json_object"},
     max_tokens=100,
@@ -605,7 +820,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-5-4-2026-03-05",
+    "model": "gpt-6-3-astra",
     "messages": [{"role": "user", "content": "List 3 colors as a JSON array"}],
     "response_format": {"type": "json_object"},
     "max_tokens": 100

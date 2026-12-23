@@ -1,34 +1,35 @@
 ---
-title: "GLM 5.2"
-description: "Coding and agents, 1M-token context"
+title: "DeepSeek V4.1 Flash 1214"
+description: "Multimodal coding agent, parallel tools, 1M context"
 ---
 
 <CardGroup cols={1}>
-  <Card title="Try GLM 5.2 in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=zai-org-glm-5-2">
+  <Card title="Try DeepSeek V4.1 Flash 1214 in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=deepseek-v4-1-flash-1214">
     Run this model interactively, tune parameters, and compare outputs.
   </Card>
 </CardGroup>
 
-**Model ID:** `zai-org-glm-5-2`
+**Model ID:** `deepseek-v4-1-flash-1214`
 
-zai-org/GLM-5.2 is a large Mixture-of-Experts language model from Z AI built for long-horizon coding and agentic tasks. It introduces a 1M-token context window and multi-effort coding capabilities that improve sustained performance across long, multi-step workflows.
+DeepSeek V4.1 Flash 1214 is a natively multimodal Mixture-of-Experts model built for coding, reasoning, and long-horizon agent tasks. It is the December 14, 2026 release of V4.1 Flash, and DeepSeek reports higher scores than the October release (1017) on terminal, software engineering, computer use, and research math benchmarks.
 
-Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while increasing speculative decoding lengths, boosting efficiency without sacrificing quality. GLM-5.2 supports function calling and is well suited for agentic engineering, code assistance, and tasks that require reasoning over very long contexts.
+The model calls tools in parallel, which cuts the number of round trips in an agent run and shortens the time to finish a task, while its total output length stays comparable to the 1017 release. It activates 8B parameters while reading input and 16B while generating output, reads images alongside text, and thinks before it answers. It suits coding agents, computer use, document and screenshot understanding, and work over long contexts. Weights are published under the MIT license.
 
-| Metric             | Value              |
-|--------------------|--------------------|
-| Parameter Count    | 743 billion        |
-| Mixture of Experts | Yes                |
-| Context Length     | 1,040,000 tokens   |
-| Multilingual       | Yes                |
-| Quantized*         | Unknown            |
-
-*_Quantization is specific to the inference provider and the model may be offered with different quantization levels by other providers._
+| Metric                 | Value                                        |
+|------------------------|----------------------------------------------|
+| Parameter Count        | 552 billion                                  |
+| Mixture of Experts     | Yes                                          |
+| Active Parameter Count | 8 billion (prefill) / 16 billion (decode)    |
+| Context Length         | 1,048,576 tokens                             |
+| Max Output             | 262,144 tokens                               |
+| Multilingual           | Yes                                          |
+| Tool Use               | Yes                                          |
+| Structured Outputs     | Yes                                          |
 
 ## Example request
 
 <Tip>
-  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=zai-org-glm-5-2) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=deepseek-v4-1-flash-1214) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
 </Tip>
 
 <Tabs>
@@ -41,7 +42,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
       -H "Content-Type: application/json" \
       -H "Authorization: Bearer $OXEN_API_KEY" \
       -d '{
-      "model": "zai-org-glm-5-2",
+      "model": "deepseek-v4-1-flash-1214",
       "messages": [
         {
           "role": "user",
@@ -62,7 +63,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
             "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
         },
         json={
-            "model": "zai-org-glm-5-2",
+            "model": "deepseek-v4-1-flash-1214",
             "messages": [
                 {
                     "role": "user",
@@ -87,7 +88,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
       -H "Content-Type: application/json" \
       -H "Authorization: Bearer $OXEN_API_KEY" \
       -d '{
-      "model": "zai-org-glm-5-2",
+      "model": "deepseek-v4-1-flash-1214",
       "messages": [
         {
           "role": "user",
@@ -111,7 +112,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
             "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
         },
         json={
-            "model": "zai-org-glm-5-2",
+            "model": "deepseek-v4-1-flash-1214",
             "messages": [
                 {
                     "role": "user",
@@ -139,7 +140,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
       -H "Content-Type: application/json" \
       -H "Authorization: Bearer $OXEN_API_KEY" \
       -d '{
-      "model": "zai-org-glm-5-2",
+      "model": "deepseek-v4-1-flash-1214",
       "messages": [
         {
           "role": "user",
@@ -149,9 +150,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
       "temperature": 0.7,
       "max_tokens": 1024,
       "stream": false,
-      "top_p": 1.0,
-      "frequency_penalty": 0,
-      "presence_penalty": 0
+      "top_p": 1.0
     }'
     ```
 
@@ -166,7 +165,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
             "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
         },
         json={
-            "model": "zai-org-glm-5-2",
+            "model": "deepseek-v4-1-flash-1214",
             "messages": [
                 {
                     "role": "user",
@@ -176,9 +175,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
             "temperature": 0.7,
             "max_tokens": 1024,
             "stream": false,
-            "top_p": 1.0,
-            "frequency_penalty": 0,
-            "presence_penalty": 0
+            "top_p": 1.0
         },
     )
     response.raise_for_status()
@@ -195,7 +192,7 @@ Its IndexShare architecture and improved MTP layer reduce per-token FLOPs while 
 The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
 
 ```bash
-curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/zai-org-glm-5-2
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/deepseek-v4-1-flash-1214
 ```
 
 ## Request parameters

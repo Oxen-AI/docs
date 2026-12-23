@@ -5,7 +5,7 @@ description: "Generate text with language models in minutes"
 
 ## Overview
 
-Generate text responses from language models using the OpenAI-compatible chat completions API. Supports streaming, vision, audio, documents (PDFs), tool calling, and structured output.
+Generate text responses from language models using the OpenAI-compatible chat completions API. Supports streaming, image, video, audio, and document (PDF) input, tool calling, and structured output.
 
 ## Minimal Example
 
@@ -20,9 +20,8 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[{"role": "user", "content": "What is Oxen.ai?"}],
-    max_tokens=200,
 )
 
 print(response.choices[0].message.content)
@@ -33,9 +32,8 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
-    "messages": [{"role": "user", "content": "What is Oxen.ai?"}],
-    "max_tokens": 200
+    "model": "claude-sonnet-5-5",
+    "messages": [{"role": "user", "content": "What is Oxen.ai?"}]
   }'
 ```
 
@@ -54,12 +52,14 @@ client = OpenAI(
 )
 
 stream = client.chat.completions.create(
-    model="gemini-3-1-flash-lite-preview",
+    model="gemini-3-8-flash",
     messages=[{"role": "user", "content": "Write a haiku about data"}],
     stream=True,
 )
 
 for chunk in stream:
+    if not chunk.choices:
+        continue  # the last chunk carries only usage
     content = chunk.choices[0].delta.content
     if content:
         print(content, end="", flush=True)
@@ -71,13 +71,65 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-1-flash-lite-preview",
+    "model": "gemini-3-8-flash",
     "messages": [{"role": "user", "content": "Write a haiku about data"}],
     "stream": true
   }'
 ```
 
 </CodeGroup>
+
+## With an Image
+
+Most chat models accept images. Send the message `content` as an array of parts,
+with the image in an `image_url` part:
+
+<CodeGroup>
+
+```python Python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"}},
+                {"type": "text", "text": "What is in this image?"},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+```bash cURL
+curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-6-3-astra",
+    "messages": [{
+      "role": "user",
+      "content": [
+        {"type": "image_url", "image_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/ice_huts.jpg"}},
+        {"type": "text", "text": "What is in this image?"}
+      ]
+    }]
+  }'
+```
+
+</CodeGroup>
+
+To send a local file, pass it as a base64 `data:` URL. See
+[Image understanding](/inference-api/reference/chat_completions#image-understanding).
 
 ## With a Document (PDF)
 
@@ -100,7 +152,7 @@ with open("report.pdf", "rb") as f:
     file_data = "data:application/pdf;base64," + base64.standard_b64encode(f.read()).decode()
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -121,7 +173,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [{
       "role": "user",
       "content": [
@@ -152,7 +204,7 @@ client = OpenAI(
 pdf_url = "https://arxiv.org/pdf/1706.03762"
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-5",
     messages=[
         {
             "role": "user",
@@ -172,7 +224,7 @@ curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-5",
     "messages": [{
       "role": "user",
       "content": [
@@ -189,6 +241,68 @@ The URL must be publicly accessible (and unexpired, if presigned). Only
 `application/pdf` is supported, and a document must be 24 MB or smaller;
 other inputs return a `400`. See the
 [reference](/inference-api/reference/chat_completions) for details.
+
+## With Video or Audio
+
+Only some models accept video and audio, such as `gpt-6-3-astra`. Send video in a
+`video_url` content part, or audio in an `audio_url` content part:
+
+<CodeGroup>
+
+```python Video
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "video_url", "video_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/muse-video-2-0/carousel_seahorse.mp4"}},
+                {"type": "text", "text": "Describe what happens in this video."},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+```python Audio
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://hub.oxen.ai/api/ai",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="gpt-6-3-astra",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "audio_url", "audio_url": {"url": "https://d32o0jiwwqtsvz.cloudfront.net/models/flux-3-1-video/inputs/guitar.mp3"}},
+                {"type": "text", "text": "What do you hear in this clip?"},
+            ],
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+</CodeGroup>
+
+Both also accept base64 `data:` URLs for local files. See the reference for
+[video](/inference-api/reference/chat_completions#video-understanding) and
+[audio](/inference-api/reference/chat_completions#audio-understanding) formats,
+size limits, and how to list the models that accept them.
 
 ## What's Next
 

@@ -51,7 +51,7 @@ Now you can grab some coffee, sit back, and watch the model run. Feel free to cl
 
 If you need to run a model as part of a larger workflow, you can use the [Oxen.ai API](/http-api) to programmatically run a model on a dataset.
 
-Currently the API is only exposed over HTTP requests and requires a valid [api key](/python-api#obtain-auth-token) in the header. To kick off a model inference job, you can send a POST request to the `/api/repos/:namespace/:repo_name/evaluations/:resource` endpoint.
+Currently the API is only exposed over HTTP requests and requires a valid [api key](/getting-started/auth#obtain-auth-token) in the header. To kick off a model inference job, you can send a POST request to the `/api/repos/:namespace/:repo_name/evaluations/:resource` endpoint.
 
 For example if the file you want to process is at:
 
@@ -70,7 +70,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
     "name": "My Awesome Evaluation",
     "prompt": "Classify the following text into one of the following categories: [intent_1, intent_2, intent_3]\n{my_text_column_name}",
     "type": "text",
-    "model": "gemini-3-1-flash-lite-preview",
+    "model": "gemini-3-8-flash",
     "is_sample": false,
     "target_column": "prediction",
     "target_branch": "api-results-branch",
