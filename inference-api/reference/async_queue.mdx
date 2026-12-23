@@ -194,11 +194,15 @@ GET /api/ai/queue/:generation_id
 
 Retrieves metadata for a single generation. Includes `result_url` when the generation has succeeded and `error_message` when it has failed.
 
+This also works for generations that didn't go through the queue. The synchronous endpoints (`/ai/images/generate`, `/ai/images/edit`, `/ai/videos/generate`, `/ai/audio/generate`, and `/ai/3d/generate`) return a top-level `generation_id` beside their results. It's left out if Oxen couldn't record the generation.
+
+To see what a generation cost, call `GET /api/ai/generations/:generation_id`. It returns the same fields under `generation`, plus `cost` in US dollars, as a string such as `"0.04"`, or `null` if nothing was charged.
+
 ### Path Parameters
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `generation_id` | string (UUID) | **yes** | The generation ID returned by the enqueue endpoint. |
+| `generation_id` | string (UUID) | **yes** | The generation ID returned by the enqueue endpoint or a synchronous endpoint. |
 
 ### Response (in progress)
 

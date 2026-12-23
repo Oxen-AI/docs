@@ -89,6 +89,7 @@ curl -X POST https://hub.oxen.ai/api/ai/videos/generate \
 {
   "model": "kling-video-v2-6-pro-text-to-video",
   "created": 1775090508,
+  "generation_id": "bb8f5eb7-361e-4e13-ab73-67457bc8057e",
   "videos": [
     {
       "url": "https://hub.oxen.ai/api/repos/.../files/.../video.mp4?..."
@@ -105,6 +106,7 @@ The URL is a temporary link that expires after a period of time.
 {
   "model": "kling-video-v2-6-pro-text-to-video",
   "created": 1775090508,
+  "generation_id": "bb8f5eb7-361e-4e13-ab73-67457bc8057e",
   "videos": [
     {
       "b64_json": "<base64-encoded mp4 bytes>"
@@ -112,6 +114,12 @@ The URL is a temporary link that expires after a period of time.
   ]
 }
 ```
+
+### Look up the generation later
+
+Keep the `generation_id` from the response. Pass it to [Get Generation](/inference-api/reference/async_queue#get-generation) to get the generation's parameters and, if its file was saved, a fresh link to it, even after the link in this response expires. The response leaves `generation_id` out if Oxen couldn't record the generation, so treat it as optional.
+
+The ID comes with the finished video, so you won't have it if the connection drops first. The [async queue](/inference-api/reference/async_queue) returns it before the generation starts.
 
 ### Multi-shot video
 

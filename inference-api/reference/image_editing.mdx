@@ -112,6 +112,7 @@ Same format as `/ai/images/generate`:
 {
   "model": "qwen-image-edit",
   "created": 1775090400,
+  "generation_id": "bb8f5eb7-361e-4e13-ab73-67457bc8057e",
   "images": [
     {
       "url": "https://hub.oxen.ai/api/repos/.../files/.../image.png?..."
@@ -119,6 +120,10 @@ Same format as `/ai/images/generate`:
   ]
 }
 ```
+
+### Look up the generation later
+
+Keep the `generation_id` from the response. Pass it to [Get Generation](/inference-api/reference/async_queue#get-generation) to get the generation's parameters and, if its file was saved, a fresh link to it, even after the link in this response expires. The response leaves `generation_id` out if Oxen couldn't record the generation, so treat it as optional.
 
 ## Errors
 
