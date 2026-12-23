@@ -1,0 +1,147 @@
+---
+title: "Look Up Users and Repositories"
+description: "Find a user by username, list the repositories you work on, and follow a repository by its ID"
+---
+
+Send your API key as `Authorization: Bearer YOUR_API_KEY`. Each section says when you can leave it
+out, and whether a [team key](/getting-started/team-api-keys) works.
+
+## Look up a user
+
+```
+GET /api/users/{username}
+```
+
+Needs a personal API key. Team keys get a `401`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" \
+  "https://hub.oxen.ai/api/users/bessie"
+```
+
+Output:
+
+```json
+{
+  "status": "success",
+  "status_message": "resource_found",
+  "user": {
+    "id": "3f2a9c1e-7b64-4d18-9e05-6a1c8d2f7b40",
+    "name": "Bessie",
+    "username": "bessie",
+    "image": "https://example.com/profile_medium.png"
+  }
+}
+```
+
+Those four fields are all you can see about someone else. `image` is `null` when they have no picture.
+
+Looking up your **own** username returns the same four fields plus your private account details,
+including `email`, `plan`, `subscriptions`, `storage_usage_gb`, `storage_quota_gb`, and `api_key`.
+
+<Warning>
+The response for your own username contains your API key. Don't log it or pass it on to a browser.
+Copy out the fields you need.
+</Warning>
+
+| Status | Cause |
+| --- | --- |
+| `401` | The API key is missing or invalid, or it's a team key. |
+| `404` | No account has this username. |
+
+## List your repositories
+
+```
+GET /api/user/repos
+```
+
+Needs an API key. A personal key lists the public and private repositories you created or were added
+to as a collaborator. It leaves out a team's repositories that you can only open through your team
+membership. A team key lists all of its team's repositories.
+
+| Query parameter | Default | Description |
+| --- | --- | --- |
+| `page` | `1` | The page to return. |
+| `page_size` | `10` | Repositories per page, at most 1000. |
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" \
+  "https://hub.oxen.ai/api/user/repos?page=1&page_size=50"
+```
+
+Output, with some of each repository's fields left out:
+
+```json
+{
+  "status": "success",
+  "status_message": "resource_found",
+  "repositories": [
+    {
+      "id": "8c41d7e2-5f09-4b3a-a6d8-1e7f90b2c354",
+      "namespace": "bessie",
+      "name": "my-dataset",
+      "url": "https://hub.oxen.ai/bessie/my-dataset",
+      "description": "Example dataset",
+      "visibility": "private",
+      "is_public": false,
+      "default_branch": "main",
+      "size": 23993074,
+      "inserted_at": "2026-11-15T20:10:31Z",
+      "last_activity_at": "2026-12-11T22:46:04Z"
+    }
+  ],
+  "page_number": 1,
+  "page_size": 50,
+  "total_pages": 1,
+  "total_entries": 1
+}
+```
+
+The most recently active repositories come first. Request pages until `page_number` reaches
+`total_pages`.
+
+## Look up a repository by ID
+
+```
+GET /api/repositories/{id}
+```
+
+A repository's `id` stays the same when the repository is renamed or transferred to another owner, and
+when its team is renamed. Its `namespace` and `name` don't. If your app remembers repositories, store
+the `id`, then look up the current `namespace` and `name` to build the paths other endpoints take.
+
+You can get the `id` from the list above, or from `repository.id` in the response of
+`GET /api/repos/{namespace}/{repo_name}`.
+
+Personal and team keys both work. A public repository needs no key.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" \
+  "https://hub.oxen.ai/api/repositories/8c41d7e2-5f09-4b3a-a6d8-1e7f90b2c354"
+```
+
+Output, with some fields left out:
+
+```json
+{
+  "status": "success",
+  "status_message": "resource_found",
+  "access_level": "admin",
+  "repository": {
+    "id": "8c41d7e2-5f09-4b3a-a6d8-1e7f90b2c354",
+    "namespace": "my-team",
+    "name": "renamed-dataset",
+    "url": "https://hub.oxen.ai/my-team/renamed-dataset",
+    "visibility": "private",
+    "default_branch": "main",
+    "is_empty": false
+  }
+}
+```
+
+The response is the same as for `GET /api/repos/{namespace}/{repo_name}`. `access_level` is what your
+key can do in the repository: `viewer`, `editor`, or `admin`.
+
+A private repository you can't read answers with the same `404` as one that doesn't exist. So a `404`
+for an `id` that used to work means the repository was deleted or you lost access to it, for example
+because it was transferred to a team you aren't in.
