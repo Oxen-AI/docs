@@ -294,7 +294,7 @@ Agents usually work this out from the tool descriptions. If you're writing your 
 1. `list_models` to pick a model, then `get_model_schema` for its parameters.
 2. `estimate_cost` to check the price.
 3. `generate` with `model`, `params`, and an `output_path`. Media inputs in `params` are paths of files in the project. It returns a `render_id` right away, before the render is done.
-4. `await_renders` with that `render_id`. It waits up to 50 seconds, so call it again until the render finishes. The file isn't saved to the project until you collect it this way.
+4. `await_renders` with that `render_id`. It waits up to 50 seconds, so call it again until the render finishes. That call saves the file to the project.
 
 Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another.
 
@@ -305,24 +305,13 @@ Using Oxen, find a cheap image model, tell me what one image costs, and wait for
 Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
 ```
 
-## Commit the agent's work
+## Where the agent's work goes
 
-The agent's changes, including its renders, are staged in a [workspace](/examples/data/workspaces) on your project's default branch. The agent can read them back, but they aren't on the branch until you commit them, and there's no MCP tool for that yet.
+Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers, so you and your teammates see it right away. Each change is its own commit, with a message that starts with `Agent (MCP):`. To undo one, restore the file from an earlier commit.
 
-To commit them yourself, run these in a local clone of the project. First find the workspace, whose name starts with `agent-`:
+A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
 
-```bash
-oxen workspace list
-```
-
-Then use that full name to review its changes and commit them:
-
-```bash
-oxen workspace status --workspace-name agent-WORKSPACE_ID
-oxen workspace commit --workspace-name agent-WORKSPACE_ID --branch main -m "Add agent's work"
-```
-
-The workspace stays open after the commit, so the agent can keep working in it. Wait for running renders to finish and be collected before you commit, or they'll be left for the next one.
+If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again.
 
 ## Troubleshooting
 
