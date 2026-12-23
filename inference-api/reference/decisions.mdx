@@ -111,7 +111,9 @@ A plain string is text. For anything else, send a block or a list of blocks, whi
 | `audio` | `uri` or `data`, `mime_type` |
 | `document` | `uri` or `data`, with `mime_type` set to `application/pdf` |
 
-`uri` can be any public URL or a file in an Oxen repository you can read, like `https://hub.oxen.ai/api/repos/YOUR_NAMESPACE/YOUR_REPO/file/main/clip.mp4`. A file in a repository you can't read is refused with a 404 before anything is fetched. Oxen fetches every file itself, so a link with no `mime_type` is fine. Videos over 15 MB are uploaded to the model's provider for you, and smaller files are sent inline. `data` is the file's bytes in base64. The media in one request can add up to 100 MB, counting files sent inline at their base64 size.
+`uri` can be any public URL, or a file in an Oxen repository you can read, like `https://hub.oxen.ai/api/repos/YOUR_NAMESPACE/YOUR_REPO/file/main/clip.mp4`. A file in a repository you can't read is refused with a 404 before anything is fetched. A video can also be a public YouTube link. `mime_type` is only needed when the link doesn't show what type of file it is.
+
+`data` is the file's bytes in base64. One input can have up to 50 links. Files over 15 MB and files sent as `data` can add up to 100 MB in one request, with `data` counted at its base64 size.
 
 ### Questions
 
