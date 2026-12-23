@@ -118,6 +118,7 @@
                 "group": "API Reference",
                 "pages": [
                   "inference-api/reference/chat_completions",
+                  "inference-api/reference/decisions",
                   "inference-api/reference/image_generation",
                   "inference-api/reference/image_editing",
                   "inference-api/reference/video_generation",
