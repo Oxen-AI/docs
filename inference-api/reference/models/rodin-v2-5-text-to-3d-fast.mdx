@@ -1,0 +1,215 @@
+---
+title: "Rodin Gen-2.5 Fast (Text to 3D)"
+description: "Fast text to 3D model"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try Rodin Gen-2.5 Fast (Text to 3D) in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=rodin-v2-5-text-to-3d-fast">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `rodin-v2-5-text-to-3d-fast`
+
+Rodin Gen-2.5 Fast is the quick version of Hyper3D's Rodin Gen-2.5, which turns a text prompt into a lightweight 3D model.
+
+It runs the lower-detail Gen-2.5 tiers, with quad or triangle meshes of up to 20,000 faces and PBR or baked materials. Use it to explore ideas, block out scenes, and make simple props.
+
+| Metric | Value                                  |
+|--------|----------------------------------------|
+| Output | GLB by default, or USDZ, FBX, OBJ, STL |
+| Inputs | Text prompt                            |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=rodin-v2-5-text-to-3d-fast) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "rodin-v2-5-text-to-3d-fast",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ]
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "rodin-v2-5-text-to-3d-fast",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ]
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "rodin-v2-5-text-to-3d-fast",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "rodin-v2-5-text-to-3d-fast",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "rodin-v2-5-text-to-3d-fast",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false,
+      "top_p": 1.0
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "rodin-v2-5-text-to-3d-fast",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false,
+            "top_p": 1.0
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/rodin-v2-5-text-to-3d-fast
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `prompt` | `string` | &mdash; | Describe the object to generate. |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `tier` | `string` | `"Gen-2.5-Extreme-Low"` | Generation quality. Higher is more detailed. One of: Gen-2.5-Minimum, Gen-2.5-Extreme-Low, Gen-2.5-Low. |
+| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. Range: 0 – 65535. |
+| `geometry_file_format` | `string` | `"glb"` | File type of the model. One of: glb, usdz, fbx, obj, stl. |
+| `material` | `string` | `"Shaded"` | Material style, or none for geometry only. One of: PBR, Shaded, All, None. |
+| `quality_mesh_option` | `string` | `"Auto"` | Mesh detail and face type. One of: Auto, 1K Quad, 4K Quad, 8K Quad, 18K Quad, 20K Quad, 2K Triangle, 4K Triangle, 8K Triangle, 10K Triangle, 20K Triangle. |
+| `texture_mode` | `string` | &mdash; | Texture detail. Higher is slower. One of: legacy, extreme-low, low, medium, high. |
+| `enable_creative_mode` | `boolean` | `false` | Allow more creative shapes. |
+| `hd_texture` | `boolean` | `false` | Sharpen the textures. |
+| `texture_delight` | `boolean` | `false` | Remove lighting from the textures. |
+| `is_micro` | `boolean` | `false` | Add fine surface detail. Highest tier only. |
+| `TAPose` | `boolean` | `false` | Pose characters in a T-pose or A-pose. |
+| `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |

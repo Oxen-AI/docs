@@ -1,0 +1,219 @@
+---
+title: "Meshy 7.1 (Image to 3D)"
+description: "Image to textured 3D model"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try Meshy 7.1 (Image to 3D) in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=meshy-v7-1-image-to-3d">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `meshy-v7-1-image-to-3d`
+
+Meshy 7.1 turns a single image into a textured 3D model, with geometry resolution up to 4K.
+
+You can set a target of 100 to 300,000 polygons, choose quad or triangle topology, control symmetry, and pose characters in an A-pose or T-pose. Textures can follow a text prompt or a reference image, with optional PBR maps. It suits game assets, 3D printing, and product mockups.
+
+| Metric        | Value                           |
+|---------------|---------------------------------|
+| Output        | GLB mesh, with a preview render |
+| Inputs        | One image                       |
+| Polygon Count | 100 to 300,000                  |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=meshy-v7-1-image-to-3d) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "meshy-v7-1-image-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ]
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "meshy-v7-1-image-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ]
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "meshy-v7-1-image-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "meshy-v7-1-image-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "meshy-v7-1-image-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false,
+      "top_p": 1.0
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "meshy-v7-1-image-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false,
+            "top_p": 1.0
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/meshy-v7-1-image-to-3d
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `input_image` | `string` | &mdash; | Image of the object to turn into 3D. Format: uri. |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `model_type` | `string` | `"standard"` | Mesh generation type. One of: standard. |
+| `topology` | `string` | `"triangle"` | Quads for smooth surfaces, triangles for fine detail. One of: quad, triangle. |
+| `target_polycount` | `integer` | `30000` | Number of polygons in the mesh. Range: 100 – 300000. |
+| `symmetry_mode` | `string` | `"auto"` | Make the model symmetrical. One of: off, auto, on. |
+| `should_remesh` | `boolean` | `true` | Clean up the mesh after generation. |
+| `should_texture` | `boolean` | `true` | Generate textures. |
+| `texture_model` | `string` | &mdash; | Model used for texturing. Leave empty for the default. One of: meshy-7, meshy-n1, meshy-6-lite. |
+| `enable_pbr` | `boolean` | `false` | Add realistic material maps to the textures. |
+| `pose_mode` | `string` | `""` | Pose characters in an A-pose or T-pose. One of: a-pose, t-pose, . |
+| `texture_prompt` | `string` | &mdash; | Describe how the textures should look. |
+| `texture_image_url` | `string` | &mdash; | Image that guides the textures. Format: uri. |
+| `enable_rigging` | `boolean` | `false` | Rig the model as a humanoid character. |
+| `enable_animation` | `boolean` | `false` | Animate the rigged character. |
+| `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
+| `geometry_resolution` | `string` | &mdash; | Shape detail. One of: standard, 2k, 4k. |

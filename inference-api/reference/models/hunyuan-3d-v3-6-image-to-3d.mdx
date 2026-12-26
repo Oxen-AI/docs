@@ -1,0 +1,212 @@
+---
+title: "Hunyuan3D 3.6 (Image to 3D)"
+description: "Image to high-detail 3D model"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try Hunyuan3D 3.6 (Image to 3D) in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=hunyuan-3d-v3-6-image-to-3d">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `hunyuan-3d-v3-6-image-to-3d`
+
+Hunyuan3D 3.6 is Tencent's 3D generation model for detailed assets, which creates a model with up to 2 million faces and 8K textures from a front view of an object.
+
+It can add PBR materials, reduce visible texture seams, and hold the mesh to an exact face count. The image's lighting can be kept in the texture or removed for clean relighting. A geometry mode returns the untextured mesh. It suits characters, creatures, clothing, and complex props.
+
+| Metric     | Value                           |
+|------------|---------------------------------|
+| Output     | GLB mesh, with a preview render |
+| Inputs     | Front image                     |
+| Face Count | 1,000 to 2,000,000              |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=hunyuan-3d-v3-6-image-to-3d) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "hunyuan-3d-v3-6-image-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ]
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "hunyuan-3d-v3-6-image-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ]
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "hunyuan-3d-v3-6-image-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "hunyuan-3d-v3-6-image-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "hunyuan-3d-v3-6-image-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false,
+      "top_p": 1.0
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "hunyuan-3d-v3-6-image-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false,
+            "top_p": 1.0
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/hunyuan-3d-v3-6-image-to-3d
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `input_image` | `string` | &mdash; | Front view of the object. Format: uri. |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `generate_type` | `string` | `"Normal"` | Textured model or geometry only. One of: Normal, Geometry. |
+| `face_count` | `integer` | `2000000` | Number of faces in the mesh. Range: 1000 – 2000000. |
+| `face_strict_mode` | `boolean` | `false` | Match the face count exactly. |
+| `enable_pbr` | `boolean` | `false` | Add realistic material maps to the textures. |
+| `texture_resolution` | `string` | `"4k"` | Texture detail. One of: 2k, 4k, 8k. |
+| `texture_format` | `string` | `"jpeg"` | Texture image type. One of: png, jpeg, jpg, webp. |
+| `seamless_texture` | `boolean` | `false` | Reduce visible texture seams. |
+| `bake_lighting` | `boolean` | `false` | Keep the image's lighting in the texture. |
