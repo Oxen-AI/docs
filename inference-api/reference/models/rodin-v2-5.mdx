@@ -1,0 +1,213 @@
+---
+title: "Rodin Gen-2.5"
+description: "Text or images to 3D model"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try Rodin Gen-2.5 in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=rodin-v2-5">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `rodin-v2-5`
+
+Rodin Gen-2.5 is Hyper3D's 3D generation model, which builds a detailed model from a text prompt, up to five images, or both.
+
+Quality tiers run from quick low-detail meshes to high-detail sculpts, with quad or triangle topology and meshes of up to 2 million triangles. Materials come as PBR maps, baked shading, or both, and characters can be generated in a T-pose or A-pose for easier rigging. It suits game assets, product visuals, and character work.
+
+| Metric | Value                                  |
+|--------|----------------------------------------|
+| Output | GLB by default, or USDZ, FBX, OBJ, STL |
+| Inputs | Text prompt and/or 1 to 5 images       |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=rodin-v2-5) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "rodin-v2-5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ]
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "rodin-v2-5",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ]
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "rodin-v2-5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "rodin-v2-5",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "rodin-v2-5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false,
+      "top_p": 1.0
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "rodin-v2-5",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false,
+            "top_p": 1.0
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/rodin-v2-5
+```
+
+## Request parameters
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `prompt` | `string` | `""` | Describe the object. Optional when images are given. |
+| `input_images` | `array<string>` | &mdash; | Images of the object. Leave empty to generate from the prompt. |
+| `tier` | `string` | `"Gen-2.5-High"` | Generation quality. Higher is more detailed. One of: Gen-2.5-Minimum, Gen-2.5-Extreme-Low, Gen-2.5-Low, Gen-2.5-Medium, Gen-2.5-High, Gen-2.5-Extreme-High. |
+| `use_original_alpha` | `boolean` | `false` | Keep the image's transparency. |
+| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. Range: 0 – 65535. |
+| `geometry_file_format` | `string` | `"glb"` | File type of the model. One of: glb, usdz, fbx, obj, stl. |
+| `material` | `string` | `"All"` | Material style, or none for geometry only. One of: PBR, Shaded, All, None. |
+| `quality_mesh_option` | `string` | `"Auto"` | Mesh detail and face type. One of: Auto, 4K Quad, 8K Quad, 18K Quad, 50K Quad, 100K Quad, 200K Quad, 2K Triangle, 20K Triangle, 50K Triangle, 150K Triangle, 500K Triangle, 1M Triangle, 2M Triangle. |
+| `texture_mode` | `string` | &mdash; | Texture detail. Higher is slower. One of: legacy, extreme-low, low, medium, high. |
+| `enable_creative_mode` | `boolean` | `false` | Allow more creative shapes. |
+| `hd_texture` | `boolean` | `false` | Sharpen the textures. |
+| `texture_delight` | `boolean` | `false` | Remove lighting from the textures. |
+| `is_micro` | `boolean` | `false` | Add fine surface detail. Highest tier only. |
+| `TAPose` | `boolean` | `false` | Pose characters in a T-pose or A-pose. |
+| `preview_render` | `boolean` | `false` | Also return a preview image. |
+| `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
