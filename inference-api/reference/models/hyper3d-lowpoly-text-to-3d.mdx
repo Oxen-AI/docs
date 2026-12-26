@@ -1,0 +1,214 @@
+---
+title: "Hyper3D LowPoly (Text to 3D)"
+description: "Text to low-poly 3D model"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try Hyper3D LowPoly (Text to 3D) in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=hyper3d-lowpoly-text-to-3d">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `hyper3d-lowpoly-text-to-3d`
+
+Hyper3D LowPoly generates low-poly 3D models from a text prompt, with a target of 200 to 10,000 faces.
+
+Meshes can use quads, triangles, or n-gons, and textures come as PBR maps or baked shading. It can also rig the result with a human, quadruped, bird, dragon, or kaiju skeleton. It suits game props, stylized characters, and real-time or mobile scenes.
+
+| Metric     | Value                                  |
+|------------|----------------------------------------|
+| Output     | GLB by default, or USDZ, FBX, OBJ, STL |
+| Inputs     | Text prompt                            |
+| Face Count | 200 to 10,000                          |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=hyper3d-lowpoly-text-to-3d) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "hyper3d-lowpoly-text-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ]
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "hyper3d-lowpoly-text-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ]
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "hyper3d-lowpoly-text-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "hyper3d-lowpoly-text-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "hyper3d-lowpoly-text-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false,
+      "top_p": 1.0
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "hyper3d-lowpoly-text-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false,
+            "top_p": 1.0
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/hyper3d-lowpoly-text-to-3d
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `prompt` | `string` | &mdash; | Describe the object to generate. |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `face_count` | `integer` | `4000` | Number of faces in the mesh. Range: 200 – 10000. |
+| `geometry_file_format` | `string` | `"glb"` | File type of the model. One of: fbx, glb, obj, stl, usdz. |
+| `mesh_mode` | `string` | `"Quad"` | Shape of the mesh faces. One of: Quad, Raw, NGon. |
+| `resolution` | `string` | `"Basic"` | Output detail. Higher is slower. One of: Basic, High. |
+| `rigging` | `boolean` | `false` | Rig the model for animation. Takes longer. |
+| `rigging_bone_template` | `string` | `"auto"` | Skeleton to rig with. One of: auto, human, quadruped, bird, dragon, kaiju. |
+| `rigging_skinning_method` | `string` | `"shell"` | How the mesh follows the skeleton. One of: shell, core. |
+| `material` | `string` | `"Shaded"` | Material style, or none for geometry only. One of: PBR, Shaded, Hybrid, All, None. |
+| `texture_mode` | `string` | `"medium"` | Texture detail. Higher is slower. One of: extreme-low, low, medium, high, extreme-high, legacy. |
+| `uhd_texture` | `boolean` | `false` | Sharpen fine texture detail. |

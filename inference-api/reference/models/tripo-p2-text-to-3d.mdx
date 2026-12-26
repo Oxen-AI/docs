@@ -1,0 +1,218 @@
+---
+title: "Tripo P2 (Text to 3D)"
+description: "Text to low-poly game-ready model"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try Tripo P2 (Text to 3D) in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=tripo-p2-text-to-3d">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `tripo-p2-text-to-3d`
+
+Tripo P2 creates clean low-poly 3D models from a text prompt.
+
+Its meshes have clean structure and a face limit you can set, so they are ready to edit, rig, and animate. Four texture quality levels are available, with PBR materials and optional removal of baked-in lighting. It suits game characters, props, and real-time scenes.
+
+| Metric | Value                           |
+|--------|---------------------------------|
+| Output | GLB mesh, with a preview render |
+| Inputs | Text prompt                     |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=tripo-p2-text-to-3d) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "tripo-p2-text-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ]
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "tripo-p2-text-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ]
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "tripo-p2-text-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "tripo-p2-text-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "tripo-p2-text-to-3d",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false,
+      "top_p": 1.0
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "tripo-p2-text-to-3d",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false,
+            "top_p": 1.0
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/tripo-p2-text-to-3d
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `prompt` | `string` | &mdash; | Describe the object to generate. |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `negative_prompt` | `string` | &mdash; | What to keep out of the model. |
+| `image_seed` | `integer` | &mdash; | Use the same seed to repeat the reference image. |
+| `model_seed` | `integer` | &mdash; | Use the same seed to repeat the shape. |
+| `face_limit` | `integer` | &mdash; | Maximum number of faces in the mesh. Leave empty to let the model decide. Range: 48 – 50000. |
+| `texture` | `boolean` | `true` | Generate textures. |
+| `pbr` | `boolean` | `true` | Add realistic material maps. Turns on textures. |
+| `texture_seed` | `integer` | &mdash; | Use the same seed to repeat the texture. |
+| `texture_quality` | `string` | `"standard"` | Texture detail. One of: fast, standard, detailed, extreme. |
+| `texture_version` | `string` | &mdash; | Texture model version. Fast quality needs the newest. One of: v3.5-20260815, v3.0-20250812, v2.5-20250123. |
+| `delight` | `boolean` | `true` | Remove lighting from the image before texturing. |
+| `auto_size` | `boolean` | `false` | Scale the model to real-world size. |
+| `export_uv` | `boolean` | `true` | Include UV coordinates for texturing. |
+| `export_orientation` | `string` | &mdash; | Which way the model faces. One of: +x, -x, -y, +y. |
+| `quad` | `boolean` | `false` | Use four-sided faces instead of triangles. |
+| `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
