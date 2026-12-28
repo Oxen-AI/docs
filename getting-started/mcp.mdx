@@ -107,6 +107,15 @@ Set `OXEN_API_KEY` in your shell profile or system environment, then restart Cur
 
 Any MCP client that supports Streamable HTTP and custom headers can connect.
 
+Agents usually work out the order of calls from the tool descriptions. To make an image or video:
+
+1. `list_models` to pick a model, then `get_model_schema` for its parameters.
+2. `estimate_cost` to check the price.
+3. `generate` with `model`, `params`, and an `output_path`. Media inputs in `params` are paths of files in the project. It returns a `render_id` right away, before the render is done.
+4. `await_renders` with that `render_id`. It waits up to 50 seconds, so call it again until the render finishes. That call saves the file to the project.
+
+Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another.
+
 ### Python
 
 Use the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), version 2 or later.
@@ -244,6 +253,32 @@ The ox lifts its head and looks at the camera.
 
 An agent that runs on your computer, such as Claude Code, can upload a file itself with the [HTTP API](/examples/data/versioning#add-files) and your API key.
 
+## Make and edit images and video
+
+Say what you want and where to save it. Asking for the price first keeps you in charge of what you spend.
+
+```
+Using Oxen, find a cheap image model, tell me what one image costs, and wait for my OK.
+Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
+```
+
+Video takes minutes. If your agent stops before a render is done, ask it to check on the render and save it. The render keeps going in the meantime.
+
+Cropping, resizing, and converting images is free. So is trimming, joining, and reshaping video, and adding music or captions:
+
+```
+Using Oxen, join shots/one.mp4 and shots/two.mp4 with a half second fade,
+lay music/theme.mp3 underneath, and save a vertical version to final/ad.mp4.
+```
+
+An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
+
+### See your images and video
+
+Your agent gets back the path of each file it makes, and doesn't show you the picture in the chat. Open your project in the [Workbench](https://www.oxen.ai/ai/workbench) to look at them. Everything your agent generates is in the generations list there, with its prompt and settings.
+
+The agent can't see its own images either. Ask it to check them, and it has a vision model look for you with `analyze_media`, which costs credits.
+
 ## Limit spending
 
 Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** by default. It covers everything your agents spend over MCP, across all clients and projects. Use `spend_cap` in the URL to set a lower limit, in dollars, for one connection:
@@ -304,24 +339,6 @@ Settings you leave out keep their value, and `null` resets one to its default. S
 Only `generate` and `analyze_media` cost credits. The editing tools are free.
 
 Models billed by running time, such as custom deployments, can't be used over MCP. A render is charged to the project's owner: you for a personal project, or the team for a team's project.
-
-### Generate media
-
-Agents usually work this out from the tool descriptions. If you're writing your own harness, the order is:
-
-1. `list_models` to pick a model, then `get_model_schema` for its parameters.
-2. `estimate_cost` to check the price.
-3. `generate` with `model`, `params`, and an `output_path`. Media inputs in `params` are paths of files in the project. It returns a `render_id` right away, before the render is done.
-4. `await_renders` with that `render_id`. It waits up to 50 seconds, so call it again until the render finishes. That call saves the file to the project.
-
-Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another.
-
-Try it with a prompt like this:
-
-```
-Using Oxen, find a cheap image model, tell me what one image costs, and wait for my OK.
-Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
-```
 
 ## Where the agent's work goes
 
