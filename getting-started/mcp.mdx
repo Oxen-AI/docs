@@ -15,6 +15,8 @@ Oxen.ai runs a remote [MCP](https://modelcontextprotocol.io) server. Connect an 
 
 - **A personal API key.** Copy it from your [account settings](https://oxen.ai/settings/profile). OAuth sign-in isn't available yet, and [team API keys](/getting-started/team-api-keys) don't work with MCP.
 
+- **Your project's address.** The setup below uses `https://hub.oxen.ai/mcp`, which works in your Workbench playground. To use another project or a lower spending limit, [change the address](#choose-a-project) before you set up your app.
+
 Put the key in an environment variable. The examples on this page read it from there.
 
 ```bash
@@ -110,7 +112,15 @@ File and generation tools work in one project per connection. A project is an Ox
 https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
 ```
 
-Without `project`, the connection uses your [default project](#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
+Without `project`, the connection uses your [default project](#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call.
+
+To change the address later in Claude Code, run `claude mcp remove --scope user oxen` and add the server again. In Codex, edit `url` in `~/.codex/config.toml`, because adding the server again drops its other settings.
+
+<Note>
+Quote the URL in a shell command when it has options, because `?` and `&` are special characters there.
+</Note>
+
+To work in several projects, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
 
 You can work in up to 10 projects over MCP at once. A project stops counting a few minutes after it has gone 30 minutes without a call and its renders are done.
 
@@ -167,10 +177,6 @@ https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
 ```
 
 The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. If other agents have already spent $5, a connection with `spend_cap=5` can't generate anything. A `spend_cap` above your account's limit has no effect.
-
-<Note>
-Quote the URL in a shell command when it has options, because `?` and `&` are special characters there.
-</Note>
 
 The limit is a guardrail, not an exact ceiling. Some models can't be priced before they run, and one of those renders can go past it.
 
