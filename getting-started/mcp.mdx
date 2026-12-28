@@ -19,11 +19,17 @@ Oxen.ai runs a remote [MCP](https://modelcontextprotocol.io) server. Connect an 
 
 Put the key in an environment variable. The examples on this page read it from there.
 
-```bash
+<CodeGroup>
+```bash macOS and Linux
 export OXEN_API_KEY="YOUR_API_KEY"
 ```
 
-Add that line to your shell profile to keep it set in new terminals.
+```powershell Windows
+setx OXEN_API_KEY "YOUR_API_KEY"
+```
+</CodeGroup>
+
+On macOS and Linux, add that line to your shell profile to keep it set in new terminals. On Windows, open a new terminal to use it.
 
 <Warning>
 The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. Never commit your key, and [set a spending limit](#limit-spending) before you let an agent run unattended.
@@ -34,8 +40,7 @@ The agent acts as you. It can change files in any project you can write to, and 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp \
-  --header 'Authorization: Bearer ${OXEN_API_KEY}'
+claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
 ```
 
 Keep the single quotes. They save the variable's name in Claude Code's config instead of the key itself, so `OXEN_API_KEY` has to be set whenever you start `claude`. `--scope user` makes the server available in all your projects.
@@ -67,8 +72,7 @@ Claude's [connector guide](https://support.claude.com/en/articles/11175166-get-s
 ## Codex
 
 ```bash
-codex mcp add oxen --url https://hub.oxen.ai/mcp \
-  --bearer-token-env-var OXEN_API_KEY
+codex mcp add oxen --url https://hub.oxen.ai/mcp --bearer-token-env-var OXEN_API_KEY
 ```
 
 This adds the server to `~/.codex/config.toml`. We recommend adding the last setting by hand:
