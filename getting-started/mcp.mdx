@@ -208,6 +208,21 @@ Without `project`, the connection uses your [default project](#account-settings)
 
 You can work in up to 10 projects over MCP in any 24 hours.
 
+## Add a reference image
+
+Your agent can use any image, video, or audio file that is already in its project. Oxen's tools can't receive a picture you attach to the chat, and they don't accept a web address. Put the file in the project first:
+
+1. Open your project in the Workbench, at `https://www.oxen.ai/YOUR_NAMESPACE/ai/workbench/YOUR_REPO`. If you haven't [chosen a project](#choose-a-project), your agent works in the one called `playground`.
+2. In the folders panel on the left, click the **Upload files** button and pick your files. They go into a folder called `uploads`.
+3. Tell your agent which file to use, by name.
+
+```
+Using Oxen, make a five second video that starts from uploads/ox.png.
+The ox lifts its head and looks at the camera.
+```
+
+An agent that runs on your computer, such as Claude Code, can upload a file itself with the [HTTP API](/examples/data/versioning#add-files) and your API key.
+
 ## Limit spending
 
 Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** by default. It covers everything your agents spend over MCP, across all clients and projects. Use `spend_cap` in the URL to set a lower limit, in dollars, for one connection:
@@ -308,5 +323,6 @@ If someone else changed a file after your agent last read it, `write_file` refus
 | `The agent needs write access to this project.` | Ask the project's owner for write access, or use another project. |
 | `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another, or send `"default_project": null` to go back to your playground. Both are done [through the API](#account-settings). |
 | `This render needs up to ... and the account has ...` or `The account doesn't have enough credits` | Add credits on Oxen, or ask the agent for a cheaper model. |
+| `Name a file in the repository, not a URL.` | The agent used a web address. [Add the file to the project](#add-a-reference-image) first. |
 | `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. |
 | The client tries to sign in with OAuth | It isn't sending the key. Set the `Authorization` header in its configuration. |
