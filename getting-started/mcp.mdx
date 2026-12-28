@@ -299,11 +299,14 @@ If someone else changed a file after your agent last read it, `write_file` refus
 
 | What you see | What to do |
 |---|---|
-| `401` `Send an Oxen API key as a bearer token.` | The key is missing, wrong, or revoked, or it's a team key. Check that `OXEN_API_KEY` is set in the shell that started your client. |
+| `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.` | The key is missing, wrong, or revoked, or it's a team key. Check that `OXEN_API_KEY` is set in the shell that started your client. |
 | `403` `MCP isn't enabled for this account.` | Ask us on [Discord](https://discord.com/invite/s3tBEn7Ptg) to turn it on. |
-| `403` `Verify your email to use this account.` | Open the link we emailed you. |
-| `400` about `spend_cap` | Use a plain dollar amount, such as `5` or `2.50`. |
+| `403` `Verify your email to use this account. We sent a link to your inbox.` | Open the link we emailed you, then connect again. |
+| `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Take the dollar sign and anything else that isn't a number out of `spend_cap`. |
 | `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
-| `There's no project ... you can open` | Check the `project` in your URL. It has to be `namespace/name`, for a project you can open. |
+| `There's no project ... you can open.` | Check the spelling of `project` in your URL. It has to be `namespace/name`, for a project your account can open. |
 | `The agent needs write access to this project.` | Ask the project's owner for write access, or use another project. |
+| `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another, or send `"default_project": null` to go back to your playground. Both are done [through the API](#account-settings). |
+| `This render needs up to ... and the account has ...` or `The account doesn't have enough credits` | Add credits on Oxen, or ask the agent for a cheaper model. |
+| `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. |
 | The client tries to sign in with OAuth | It isn't sending the key. Set the `Authorization` header in its configuration. |
