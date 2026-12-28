@@ -362,7 +362,7 @@ The response is either JSON or a server-sent event with the JSON on its `data:` 
 | `There's no project ... you can open.` | Check the spelling of `project` in your URL. It has to be `namespace/name`, for a project your account can open. |
 | `The agent needs write access to this project.` | Ask the project's owner for write access, or use another project. |
 | `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another, or send `"default_project": null` to go back to your playground. Both are done [through the API](#account-settings). |
-| `This render needs up to ... and the account has ...` or `The account doesn't have enough credits` | Add credits on Oxen, or ask the agent for a cheaper model. |
+| `The account had no credits when this generation was refused.`, `This render needs up to ... and the account has ...`, or `The account doesn't have enough credits` | Add credits on Oxen, or ask the agent for a cheaper model. |
 | `Name a file in the repository, not a URL.` | The agent used a web address. [Add the file to the project](#add-a-reference-image) first. |
 | `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. |
 | `Someone else changed ... Nothing from this call was saved.` | Ask the agent to read the file again and repeat the change. |
