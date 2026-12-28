@@ -112,6 +112,8 @@ File and generation tools work in one project per connection. A project is an Ox
 https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
 ```
 
+Generations in a team's project use the team's credits. In any other project they use yours, even if someone else owns it.
+
 Without `project`, the connection uses your [default project](#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call.
 
 To change the address later in Claude Code, run `claude mcp remove --scope user oxen` and add the server again. In Codex, edit `url` in `~/.codex/config.toml`, because adding the server again drops its other settings.
@@ -224,7 +226,7 @@ Settings you leave out keep their value, and `null` resets one to its default. S
 
 Only `generate`, `analyze_media`, and `analyze_document` cost credits. The editing tools are free.
 
-Models billed by running time, such as custom deployments, can't be used over MCP. A render is charged to the project's owner: you for a personal project, or the team for a team's project.
+Models billed by running time, such as custom deployments, can't be used over MCP.
 
 ## Where the agent's work goes
 
