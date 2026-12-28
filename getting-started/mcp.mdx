@@ -53,13 +53,15 @@ oxen: https://hub.oxen.ai/mcp (HTTP) - ✔ Connected
 
 ### Claude web and desktop apps
 
-Add Oxen as a custom connector, following [Claude's connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp):
+1. Open [Connectors](https://claude.ai/customize/connectors) in Claude. Click **+ Add**, then **Add custom connector**.
+2. Enter `https://hub.oxen.ai/mcp` and click **Continue**. To work somewhere other than your playground, [add your project](#choose-a-project) to the address now. Claude can't edit a connector later, only remove it and add it again.
+3. Under **Sign-in method**, choose **API key**. Paste your key, and leave **Send as** on **Authorization: Bearer**.
+4. Click **Add**.
+5. In a chat, click **+**, then **Connectors**, and turn Oxen on.
 
-1. Enter `https://hub.oxen.ai/mcp` as the server URL.
-2. Choose **API key** as the sign-in method.
-3. Choose **Authorization: Bearer** as the header, and paste your key without the word `Bearer`.
+On Claude's Free plan you can have one custom connector. On Team and Enterprise plans, only an owner can add one, under **Organization settings > Connectors**. Everyone in the organization who uses it then shares the key it was set up with, and acts as that key's owner on Oxen.
 
-On Claude Team and Enterprise plans, everyone who uses the connector shares the key it was set up with, so they all act as that key's owner on Oxen.
+Claude's [connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) has more detail.
 
 ## Codex
 
