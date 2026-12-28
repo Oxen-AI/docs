@@ -82,6 +82,25 @@ default_tools_approval_mode = "writes"
 
 Codex stores the variable's name, not the key, so `OXEN_API_KEY` has to be set whenever you start `codex`. Run `codex mcp list` to see the saved server, or `/mcp` inside Codex to see its tools.
 
+## Cursor
+
+Add Oxen to `~/.cursor/mcp.json`. Create the file if you don't have one.
+
+```json ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "oxen": {
+      "url": "https://hub.oxen.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:OXEN_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Set `OXEN_API_KEY` in your shell profile or system environment, then restart Cursor so it can read the key. Open **Customize** in the sidebar to check that `oxen` is on. Cursor asks before it runs a tool unless you change its run mode.
+
 ## Your own harness
 
 Any MCP client that supports Streamable HTTP and custom headers can connect.
