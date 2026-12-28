@@ -185,18 +185,20 @@ https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
 
 The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. If other agents have already spent $5, a connection with `spend_cap=5` can't generate anything. A `spend_cap` above your account's limit has no effect.
 
-The limit is a guardrail, not an exact ceiling. Some models can't be priced before they run, and one of those renders can go past it.
+Treat the limit as a guardrail. Some models can't be priced before they run, and one of those renders can go past it. It also covers only MCP. An agent that can run commands on your computer could spend through our HTTP API, which has no such limit.
 
 ### Account settings
 
-Set your account's limit and default project through the API:
+Set your account's limit through the API:
 
 ```bash
 curl -X PUT https://hub.oxen.ai/api/mcp/settings \
   -H "Authorization: Bearer $OXEN_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"spend_limit_usd": 25, "default_project": "YOUR_NAMESPACE/YOUR_REPO"}'
+  -d '{"spend_limit_usd": 25}'
 ```
+
+You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](#choose-a-project). The change applies right away, even to an agent that's in the middle of something.
 
 Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
 
@@ -370,7 +372,7 @@ The response is either JSON or a server-sent event with the JSON on its `data:` 
 |---|---|
 | `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.` | The key is missing, wrong, or revoked, or it's a team key. Check that `OXEN_API_KEY` is set in the shell that started your client. |
 | `403` `Verify your email to use this account. We sent a link to your inbox.` | Open the link we emailed you, then connect again. |
-| `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Take the dollar sign and anything else that isn't a number out of `spend_cap`. |
+| `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Use a number from 0.01 to 10000, without a dollar sign or commas. |
 | `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
 | `There's no project ... you can open.` | Check the spelling of `project` in your URL. It has to be `namespace/name`, for a project your account can open. |
 | `The agent needs write access to this project.` | Ask the project's owner for write access, or use another project. |
