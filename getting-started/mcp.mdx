@@ -103,6 +103,128 @@ Add Oxen to `~/.cursor/mcp.json`. Create the file if you don't have one.
 
 Set `OXEN_API_KEY` in your shell profile or system environment, then restart Cursor so it can read the key. Open **Customize** in the sidebar to check that `oxen` is on. Cursor asks before it runs a tool unless you change its run mode.
 
+## Choose a project
+
+File and generation tools work in one project per connection. A project is an Oxen repository, named `namespace/name`, and you need write access to it, even to read files. The name is the end of the project's address on Oxen. The project at `https://www.oxen.ai/ox/short-film` is `ox/short-film`. Add it to the URL you give your app:
+
+```
+https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
+```
+
+Without `project`, the connection uses your [default project](#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
+
+You can work in up to 10 projects over MCP in any 24 hours.
+
+## Add a reference image
+
+Your agent can use any image, video, or audio file that is already in its project. Oxen's tools can't receive a picture you attach to the chat, and they don't accept a web address. Put the file in the project first:
+
+1. Open your project in the Workbench, at `https://www.oxen.ai/YOUR_NAMESPACE/ai/workbench/YOUR_REPO`. If you haven't [chosen a project](#choose-a-project), your agent works in the one called `playground`.
+2. In the folders panel on the left, click the **Upload files** button and pick your files. They go into a folder called `uploads`.
+3. Tell your agent which file to use, by name.
+
+```
+Using Oxen, make a five second video that starts from uploads/ox.png.
+The ox lifts its head and looks at the camera.
+```
+
+An agent that runs on your computer, such as Claude Code, can upload a file itself with the [HTTP API](/examples/data/versioning#add-files) and your API key.
+
+## Make and edit images and video
+
+Say what you want and where to save it. Asking for the price first keeps you in charge of what you spend.
+
+```
+Using Oxen, find a cheap image model, tell me what one image costs, and wait for my OK.
+Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
+```
+
+Video takes minutes. If your agent stops before a render is done, ask it to check on the render and save it. The render keeps going in the meantime.
+
+Cropping, resizing, and converting images is free. So is trimming, joining, and reshaping video, and adding music or captions:
+
+```
+Using Oxen, join shots/one.mp4 and shots/two.mp4 with a half second fade,
+lay music/theme.mp3 underneath, and save a vertical version to final/ad.mp4.
+```
+
+An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
+
+### See your images and video
+
+Your agent gets back the path of each file it makes, and doesn't show you the picture in the chat. Open your project in the [Workbench](https://www.oxen.ai/ai/workbench) to look at them. Everything your agent generates is in the generations list there, with its prompt and settings.
+
+The agent can't see its own images either. Ask it to check them, and it has a vision model look for you with `analyze_media`, which costs credits.
+
+## Limit spending
+
+Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** by default. It covers everything your agents spend over MCP, across all clients and projects. Use `spend_cap` in the URL to set a lower limit, in dollars, for one connection:
+
+```
+https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
+```
+
+The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. If other agents have already spent $5, a connection with `spend_cap=5` can't generate anything. A `spend_cap` above your account's limit has no effect.
+
+<Note>
+Quote the URL in a shell command when it has options, because `?` and `&` are special characters there.
+</Note>
+
+The limit is a guardrail, not an exact ceiling. Some models can't be priced before they run, and one of those renders can go past it.
+
+### Account settings
+
+Set your account's limit and default project through the API:
+
+```bash
+curl -X PUT https://hub.oxen.ai/api/mcp/settings \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"spend_limit_usd": 25, "default_project": "YOUR_NAMESPACE/YOUR_REPO"}'
+```
+
+Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `list_projects` | Lists your projects and your teams', with your access to each |
+| `get_credits` | Shows your credits and each of your teams' |
+| `list_dir` | Lists a folder |
+| `glob` | Finds files by path pattern, such as `shots/**/*.png` |
+| `find_files` | Finds files by subject, from their names and the prompts that made them |
+| `read_file` | Reads text, and the text of PDF, Word, and PowerPoint files. It doesn't return an image's pixels. |
+| `write_file` | Creates or overwrites a text file |
+| `copy_file` | Copies a file |
+| `move_file` | Moves or renames files and folders |
+| `delete_file` | Deletes a file |
+| `list_models` | Lists image, video, and audio models with their prices |
+| `get_model_schema` | Gets a model's parameters |
+| `estimate_cost` | Prices generations, and checks them against your spending limit |
+| `generate` | Starts a render. **Costs credits.** |
+| `await_renders` | Waits for renders and saves the finished files |
+| `analyze_media` | Has a vision model answer a question about images, video, or audio. **Costs credits.** |
+| `probe_media` | Reads a media file's size, length, and format |
+| `extract_frames` | Saves stills from a video |
+| `contact_sheet` | Lays images out on one sheet |
+| `resize_image`, `crop_image`, `convert_image` | Edit an image |
+| `trim_video`, `concat_videos`, `reframe_video` | Cut, join, and reshape video |
+| `add_audio` | Adds sound to a video |
+| `compose` | Renders a timeline of clips with transitions, music, and captions |
+
+Only `generate` and `analyze_media` cost credits. The editing tools are free.
+
+Models billed by running time, such as custom deployments, can't be used over MCP. A render is charged to the project's owner: you for a personal project, or the team for a team's project.
+
+## Where the agent's work goes
+
+Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers, so you and your teammates see it right away. Each change is its own commit, with a message that starts with `Agent (MCP):`. To undo one, restore the file from an earlier commit.
+
+A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
+
+If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again.
+
 ## Your own harness
 
 Any MCP client that supports Streamable HTTP and custom headers can connect.
@@ -225,128 +347,6 @@ curl https://hub.oxen.ai/mcp \
 ```
 
 The response is either JSON or a server-sent event with the JSON on its `data:` line, so handle both.
-
-## Choose a project
-
-File and generation tools work in one project per connection. A project is an Oxen repository, named `namespace/name`, and you need write access to it, even to read files. The name is the end of the project's address on Oxen. The project at `https://www.oxen.ai/ox/short-film` is `ox/short-film`. Add it to the URL you give your app:
-
-```
-https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
-```
-
-Without `project`, the connection uses your [default project](#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
-
-You can work in up to 10 projects over MCP in any 24 hours.
-
-## Add a reference image
-
-Your agent can use any image, video, or audio file that is already in its project. Oxen's tools can't receive a picture you attach to the chat, and they don't accept a web address. Put the file in the project first:
-
-1. Open your project in the Workbench, at `https://www.oxen.ai/YOUR_NAMESPACE/ai/workbench/YOUR_REPO`. If you haven't [chosen a project](#choose-a-project), your agent works in the one called `playground`.
-2. In the folders panel on the left, click the **Upload files** button and pick your files. They go into a folder called `uploads`.
-3. Tell your agent which file to use, by name.
-
-```
-Using Oxen, make a five second video that starts from uploads/ox.png.
-The ox lifts its head and looks at the camera.
-```
-
-An agent that runs on your computer, such as Claude Code, can upload a file itself with the [HTTP API](/examples/data/versioning#add-files) and your API key.
-
-## Make and edit images and video
-
-Say what you want and where to save it. Asking for the price first keeps you in charge of what you spend.
-
-```
-Using Oxen, find a cheap image model, tell me what one image costs, and wait for my OK.
-Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
-```
-
-Video takes minutes. If your agent stops before a render is done, ask it to check on the render and save it. The render keeps going in the meantime.
-
-Cropping, resizing, and converting images is free. So is trimming, joining, and reshaping video, and adding music or captions:
-
-```
-Using Oxen, join shots/one.mp4 and shots/two.mp4 with a half second fade,
-lay music/theme.mp3 underneath, and save a vertical version to final/ad.mp4.
-```
-
-An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
-
-### See your images and video
-
-Your agent gets back the path of each file it makes, and doesn't show you the picture in the chat. Open your project in the [Workbench](https://www.oxen.ai/ai/workbench) to look at them. Everything your agent generates is in the generations list there, with its prompt and settings.
-
-The agent can't see its own images either. Ask it to check them, and it has a vision model look for you with `analyze_media`, which costs credits.
-
-## Limit spending
-
-Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** by default. It covers everything your agents spend over MCP, across all clients and projects. Use `spend_cap` in the URL to set a lower limit, in dollars, for one connection:
-
-```
-https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
-```
-
-The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. If other agents have already spent $5, a connection with `spend_cap=5` can't generate anything. A `spend_cap` above your account's limit has no effect.
-
-<Note>
-Quote the URL in a shell command when it has options, because `?` and `&` are special characters there.
-</Note>
-
-The limit is a guardrail, not an exact ceiling. Some models can't be priced before they run, and one of those renders can go past it.
-
-### Account settings
-
-Set your account's limit and default project through the API:
-
-```bash
-curl -X PUT https://hub.oxen.ai/api/mcp/settings \
-  -H "Authorization: Bearer $OXEN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"spend_limit_usd": 25, "default_project": "YOUR_NAMESPACE/YOUR_REPO"}'
-```
-
-Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
-
-## Tools
-
-| Tool | What it does |
-|---|---|
-| `list_projects` | Lists your projects and your teams', with your access to each |
-| `get_credits` | Shows your credits and each of your teams' |
-| `list_dir` | Lists a folder |
-| `glob` | Finds files by path pattern, such as `shots/**/*.png` |
-| `find_files` | Finds files by subject, from their names and the prompts that made them |
-| `read_file` | Reads text, and the text of PDF, Word, and PowerPoint files. It doesn't return an image's pixels. |
-| `write_file` | Creates or overwrites a text file |
-| `copy_file` | Copies a file |
-| `move_file` | Moves or renames files and folders |
-| `delete_file` | Deletes a file |
-| `list_models` | Lists image, video, and audio models with their prices |
-| `get_model_schema` | Gets a model's parameters |
-| `estimate_cost` | Prices generations, and checks them against your spending limit |
-| `generate` | Starts a render. **Costs credits.** |
-| `await_renders` | Waits for renders and saves the finished files |
-| `analyze_media` | Has a vision model answer a question about images, video, or audio. **Costs credits.** |
-| `probe_media` | Reads a media file's size, length, and format |
-| `extract_frames` | Saves stills from a video |
-| `contact_sheet` | Lays images out on one sheet |
-| `resize_image`, `crop_image`, `convert_image` | Edit an image |
-| `trim_video`, `concat_videos`, `reframe_video` | Cut, join, and reshape video |
-| `add_audio` | Adds sound to a video |
-| `compose` | Renders a timeline of clips with transitions, music, and captions |
-
-Only `generate` and `analyze_media` cost credits. The editing tools are free.
-
-Models billed by running time, such as custom deployments, can't be used over MCP. A render is charged to the project's owner: you for a personal project, or the team for a team's project.
-
-## Where the agent's work goes
-
-Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers, so you and your teammates see it right away. Each change is its own commit, with a message that starts with `Agent (MCP):`. To undo one, restore the file from an earlier commit.
-
-A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
-
-If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again.
 
 ## Troubleshooting
 
