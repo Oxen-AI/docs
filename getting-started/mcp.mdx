@@ -199,12 +199,13 @@ Settings you leave out keep their value, and `null` resets one to its default. S
 | `copy_file` | Copies a file |
 | `move_file` | Moves or renames files and folders |
 | `delete_file` | Deletes a file |
-| `list_models` | Lists image, video, and audio models with their prices |
+| `list_models` | Lists image, video, audio, and 3D models with their prices |
 | `get_model_schema` | Gets a model's parameters |
 | `estimate_cost` | Prices generations, and checks them against your spending limit |
 | `generate` | Starts a render. **Costs credits.** |
 | `await_renders` | Waits for renders and saves the finished files |
 | `analyze_media` | Has a vision model answer a question about images, video, or audio. **Costs credits.** |
+| `analyze_document` | Has a model read whole documents, such as a pitch deck or a script, and answer a question about them. **Costs credits.** |
 | `probe_media` | Reads a media file's size, length, and format |
 | `extract_frames` | Saves stills from a video |
 | `contact_sheet` | Lays images out on one sheet |
@@ -213,7 +214,7 @@ Settings you leave out keep their value, and `null` resets one to its default. S
 | `add_audio` | Adds sound to a video |
 | `compose` | Renders a timeline of clips with transitions, music, and captions |
 
-Only `generate` and `analyze_media` cost credits. The editing tools are free.
+Only `generate`, `analyze_media`, and `analyze_document` cost credits. The editing tools are free.
 
 Models billed by running time, such as custom deployments, can't be used over MCP. A render is charged to the project's owner: you for a personal project, or the team for a team's project.
 
