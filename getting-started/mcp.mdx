@@ -43,7 +43,7 @@ The agent acts as you. It can change files in any project you can write to, and 
 claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
 ```
 
-Keep the single quotes. They save the variable's name in Claude Code's config instead of the key itself, so `OXEN_API_KEY` has to be set whenever you start `claude`. `--scope user` makes the server available in all your projects.
+Keep the single quotes. They save the variable's name in Claude Code's config instead of the key itself. `OXEN_API_KEY` has to be set whenever you start `claude`. `--scope user` makes the server available in all your projects.
 
 Check the connection:
 
@@ -87,7 +87,7 @@ tool_timeout_sec = 120
 
 Codex asks before it runs a tool that changes files or spends credits, unless you've turned its approvals off. It saves only the variable's name, and `OXEN_API_KEY` has to be set whenever you start `codex`. Run `codex mcp list` to see the saved server, or `/mcp` inside Codex to see its tools.
 
-## Cursor
+## Cursor (now Grok Build)
 
 Add Oxen to `~/.cursor/mcp.json`. Create the file if you don't have one.
 
@@ -154,8 +154,8 @@ Say "Oxen" when you ask for something, at least the first time. Codex and some o
 Say what you want and where to save it. Asking for the price first keeps you in charge of what you spend.
 
 ```
-Using Oxen, find a cheap image model, tell me what one image costs, and wait for my OK.
-Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
+Using Oxen, find a cheap image model and tell me what one image costs.
+Wait for my OK. Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
 ```
 
 Video takes minutes. If your agent stops before a render is done, ask it to check on the render and save it. The render keeps going in the meantime.
@@ -237,7 +237,7 @@ Models billed by running time, such as custom deployments, can't be used over MC
 
 ## Where the agent's work goes
 
-Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers, so you and your teammates see it right away. Each change is its own commit, with a message that starts with `Agent (MCP):`. To undo one, restore the file from an earlier commit.
+Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers. You and your teammates see it right away. Each change is its own commit, with a message that starts with `Agent (MCP):`. To undo one, restore the file from an earlier commit.
 
 A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
 
