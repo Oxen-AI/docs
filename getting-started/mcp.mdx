@@ -133,16 +133,19 @@ You can work in up to 10 projects over MCP at once. A project stops counting a f
 Your agent can use any image, video, or audio file that is already in its project. Oxen's tools can't receive a picture you attach to the chat, and they don't accept a web address. Put the file in the project first:
 
 1. Open your project in the Workbench, at `https://www.oxen.ai/YOUR_NAMESPACE/ai/workbench/YOUR_REPO`. If you haven't [chosen a project](#choose-a-project), your agent works in the one called `playground`.
-2. In the folders panel on the left, click the **Upload files** button and pick your files. They go into a folder called `uploads`.
-3. The Workbench renames each file, so `ox.png` becomes something like `20261228-093015_ox_0f992f56.png`. Give your agent the new name.
+2. In the folders panel on the left, click the **Upload files** button and pick your files.
+
+Then ask for the file by name, and your agent finds it:
 
 ```
-Using Oxen, make a five second video that starts from
-uploads/20261228-093015_ox_0f992f56.png.
+Using Oxen, make a five second video that
+starts from the ox picture I just uploaded.
 The ox lifts its head and looks at the camera.
 ```
 
-An agent that runs on your computer, such as Claude Code, can upload a file itself with the [HTTP API](/examples/data/versioning#add-files) and your API key.
+You can also right click the file, choose **Copy path**, and give your agent that path.
+
+An agent that runs on your computer, such as Claude Code, can also upload files for you. Ask it to, and give it the link to our [upload instructions](/examples/data/versioning#add-files).
 
 ## Make and edit images and video
 
