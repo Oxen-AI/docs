@@ -71,7 +71,7 @@ codex mcp add oxen --url https://hub.oxen.ai/mcp \
   --bearer-token-env-var OXEN_API_KEY
 ```
 
-This adds the server to `~/.codex/config.toml`. We recommend adding the last two settings by hand:
+This adds the server to `~/.codex/config.toml`. We recommend adding the last setting by hand:
 
 ```toml ~/.codex/config.toml
 [mcp_servers.oxen]
@@ -79,11 +79,9 @@ url = "https://hub.oxen.ai/mcp"
 bearer_token_env_var = "OXEN_API_KEY"
 # Codex gives up on a call after 60 seconds by default. Oxen allows up to 2 minutes.
 tool_timeout_sec = 120
-# Ask before any tool that isn't read only, such as generate or delete_file.
-default_tools_approval_mode = "writes"
 ```
 
-Codex stores the variable's name, not the key, so `OXEN_API_KEY` has to be set whenever you start `codex`. Run `codex mcp list` to see the saved server, or `/mcp` inside Codex to see its tools.
+Codex asks before it runs a tool that changes files or spends credits, unless you've turned its approvals off. It saves only the variable's name, and `OXEN_API_KEY` has to be set whenever you start `codex`. Run `codex mcp list` to see the saved server, or `/mcp` inside Codex to see its tools.
 
 ## Cursor
 
