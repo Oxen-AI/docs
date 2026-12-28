@@ -51,24 +51,6 @@ Output:
 oxen: https://hub.oxen.ai/mcp (HTTP) - ✔ Connected
 ```
 
-To share the setup with your team, commit a `.mcp.json` at the root of your code repository instead. Each person uses their own key.
-
-```json .mcp.json
-{
-  "mcpServers": {
-    "oxen": {
-      "type": "http",
-      "url": "https://hub.oxen.ai/mcp",
-      "headers": {
-        "Authorization": "Bearer ${OXEN_API_KEY}"
-      }
-    }
-  }
-}
-```
-
-Claude Code asks you to approve a project's servers the first time you run `claude` there.
-
 ### Claude web and desktop apps
 
 Add Oxen as a custom connector, following [Claude's connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp):
