@@ -219,7 +219,7 @@ The response is either JSON or a server-sent event with the JSON on its `data:` 
 
 ## Choose a project
 
-File and generation tools work in one project per connection. A project is an Oxen repository, named `namespace/name`, and you need write access to it, even to read files. Name it in the URL:
+File and generation tools work in one project per connection. A project is an Oxen repository, named `namespace/name`, and you need write access to it, even to read files. The name is the end of the project's address on Oxen. The project at `https://www.oxen.ai/ox/short-film` is `ox/short-film`. Add it to the URL you give your app:
 
 ```
 https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
