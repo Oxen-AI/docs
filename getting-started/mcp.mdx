@@ -113,7 +113,7 @@ https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
 
 Without `project`, the connection uses your [default project](#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
 
-You can work in up to 10 projects over MCP in any 24 hours.
+You can work in up to 10 projects over MCP at once. A project stops counting a few minutes after it has gone 30 minutes without a call and its renders are done.
 
 ## Add a reference image
 
@@ -152,7 +152,7 @@ An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask 
 
 ### See your images and video
 
-Your agent gets back the path of each file it makes, and doesn't show you the picture in the chat. Open your project in the [Workbench](https://www.oxen.ai/ai/workbench) to look at them. Everything your agent generates is in the generations list there, with its prompt and settings.
+Your agent gets back the path of each file it makes, and doesn't show you the picture in the chat. Open your project in the [Workbench](https://www.oxen.ai/ai/workbench) to look at them. Everything your agent generates is in the generations list there, with its prompt and settings. Files it edits are in the folders panel as soon as the edit is done.
 
 The agent can't see its own images either. Ask it to check them, and it has a vision model look for you with `analyze_media`, which costs credits.
 
@@ -237,7 +237,7 @@ Agents usually work out the order of calls from the tool descriptions. To make a
 3. `generate` with `model`, `params`, and an `output_path`. Media inputs in `params` are paths of files in the project. It returns a `render_id` right away, before the render is done.
 4. `await_renders` with that `render_id`. It waits up to 50 seconds, so call it again until the render finishes. That call saves the file to the project.
 
-Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another.
+Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another. A key works until your agent has gone 30 minutes without a call.
 
 ### Python
 
@@ -364,4 +364,7 @@ The response is either JSON or a server-sent event with the JSON on its `data:` 
 | `This render needs up to ... and the account has ...` or `The account doesn't have enough credits` | Add credits on Oxen, or ask the agent for a cheaper model. |
 | `Name a file in the repository, not a URL.` | The agent used a web address. [Add the file to the project](#add-a-reference-image) first. |
 | `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. |
+| `Someone else changed ... Nothing from this call was saved.` | Ask the agent to read the file again and repeat the change. |
+| `Couldn't confirm whether this call was saved` | Look for the change in your project before you ask the agent to repeat it. |
+| `You're working in 10 projects over MCP, the most at once.` | Keep to one of them, or wait about half an hour for one to free up. |
 | The client tries to sign in with OAuth | It isn't sending the key. Set the `Authorization` header in its configuration. |
