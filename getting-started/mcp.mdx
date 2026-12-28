@@ -372,9 +372,17 @@ The response is either JSON or a server-sent event with the JSON on its `data:` 
 
 ## Troubleshooting
 
+Some apps only say that the connection failed. To check your key, run this in a terminal:
+
+```bash wrap
+curl https://hub.oxen.ai/api/mcp/settings -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+If it shows your settings, the key works. If it says you must be authenticated, copy your key again from your [account settings](https://oxen.ai/settings/profile).
+
 | What you see | What to do |
 |---|---|
-| `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.` | The key is missing, wrong, or revoked, or it's a team key. Check that `OXEN_API_KEY` is set in the shell that started your client. |
+| `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.`, or in Codex, `The oxen MCP server is not logged in.` | The key is missing, wrong, or revoked, or it's a team key. Check that `OXEN_API_KEY` is set in the shell that started your client. |
 | `403` `Verify your email to use this account. We sent a link to your inbox.` | Open the link we emailed you, then connect again. |
 | `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Use a number from 0.01 to 10000, without a dollar sign or commas. |
 | `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
