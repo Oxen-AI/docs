@@ -13,7 +13,6 @@ Oxen.ai runs a remote [MCP](https://modelcontextprotocol.io) server. Connect an 
 
 ## Before you start
 
-- **Access.** MCP is turned on per account. If yours doesn't have it yet, the server answers `403` with `MCP isn't enabled for this account.` Ask us on [Discord](https://discord.com/invite/s3tBEn7Ptg) to turn it on.
 - **A personal API key.** Copy it from your [account settings](https://oxen.ai/settings/profile). OAuth sign-in isn't available yet, and [team API keys](/getting-started/team-api-keys) don't work with MCP.
 
 Put the key in an environment variable. The examples on this page read it from there.
@@ -357,7 +356,6 @@ The response is either JSON or a server-sent event with the JSON on its `data:` 
 | What you see | What to do |
 |---|---|
 | `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.` | The key is missing, wrong, or revoked, or it's a team key. Check that `OXEN_API_KEY` is set in the shell that started your client. |
-| `403` `MCP isn't enabled for this account.` | Ask us on [Discord](https://discord.com/invite/s3tBEn7Ptg) to turn it on. |
 | `403` `Verify your email to use this account. We sent a link to your inbox.` | Open the link we emailed you, then connect again. |
 | `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Take the dollar sign and anything else that isn't a number out of `spend_cap`. |
 | `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
