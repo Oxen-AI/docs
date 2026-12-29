@@ -3,21 +3,9 @@ title: '🤖 MCP in Your Own Agent'
 description: 'Connect an agent you write yourself to Oxen with Python, the Claude API, or plain HTTP.'
 ---
 
-This page is for agents you write yourself. To connect an app such as Claude Code, Codex, or Cursor, see [MCP Server](/getting-started/mcp), which also covers projects and errors. The tools and spending limits are in [MCP Tools and Limits](/getting-started/mcp-tools-and-limits).
+This page is for agents you write yourself. To connect an app such as Claude Code, Codex, or Cursor, see the [quickstart](/getting-started/mcp).
 
-Any MCP client that supports Streamable HTTP and custom headers can connect. The address is `https://hub.oxen.ai/mcp`, and your personal API key goes in the `Authorization` header. Copy the key from your [account settings](https://oxen.ai/settings/profile). The examples here read it from an environment variable:
-
-<CodeGroup>
-```bash macOS and Linux
-export OXEN_API_KEY="YOUR_API_KEY"
-```
-
-```powershell Windows
-setx OXEN_API_KEY "YOUR_API_KEY"
-```
-</CodeGroup>
-
-On Windows, open a new terminal to use it.
+Any MCP client that supports Streamable HTTP and custom headers can connect. The address is `https://hub.oxen.ai/mcp`, and your personal API key goes in the `Authorization` header. The examples here read it from `OXEN_API_KEY`, the environment variable [the quickstart](/getting-started/mcp#1-save-your-api-key) sets up.
 
 ## Making images and video
 

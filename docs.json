@@ -64,7 +64,9 @@
                 "group": "🔌 MCP Server",
                 "pages": [
                   "getting-started/mcp",
+                  "getting-started/mcp-working-with-your-agent",
                   "getting-started/mcp-tools-and-limits",
+                  "getting-started/mcp-troubleshooting",
                   "getting-started/mcp-own-agent"
                 ]
               },

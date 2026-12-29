@@ -1,23 +1,35 @@
 ---
-title: '🔌 MCP Server'
-description: 'Give Claude Code, Codex, Cursor, or your own agent tools to work with your Oxen projects and generate media.'
+title: '🔌 MCP Quickstart'
+description: 'Connect Claude Code, Codex, Cursor, or another agent to Oxen in three steps.'
 ---
 
 Connect your agent to Oxen, and it can read and write files in your projects and generate images, video, and audio.
 
-## Connect your app
+## 1. Save your API key
 
-**1. Copy your personal API key** from your [account settings](https://oxen.ai/settings/profile).
+Copy your personal API key from your [account settings](https://oxen.ai/settings/profile), and put it in an environment variable:
 
-**2. Add Oxen to your app,** with your key in place of `YOUR_API_KEY`:
+<CodeGroup>
+```bash macOS and Linux
+export OXEN_API_KEY="YOUR_API_KEY"
+```
+
+```powershell Windows
+setx OXEN_API_KEY "YOUR_API_KEY"
+```
+</CodeGroup>
+
+On macOS and Linux, add that line to your shell profile to keep it set in new terminals. On Windows, open a new terminal to use it.
+
+## 2. Add Oxen to your app
 
 <Tabs>
 <Tab title="Claude Code">
 
-Run this in a terminal:
+Run this in a terminal. Keep the single quotes, which save the variable's name in Claude Code's settings and leave your key out of them.
 
 ```bash wrap
-claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header "Authorization: Bearer YOUR_API_KEY"
+claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
 ```
 
 </Tab>
@@ -28,15 +40,15 @@ Add this to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.oxen]
 url = "https://hub.oxen.ai/mcp"
-http_headers = { Authorization = "Bearer YOUR_API_KEY" }
+bearer_token_env_var = "OXEN_API_KEY"
 # Some calls take up to 2 minutes, and Codex gives up after 1 by default.
 tool_timeout_sec = 120
 ```
 
 </Tab>
-<Tab title="Cursor">
+<Tab title="Cursor (now Grok Build)">
 
-Add this to `~/.cursor/mcp.json`, or create the file if you don't have one:
+Add this to `~/.cursor/mcp.json`. Create the file if you don't have one.
 
 ```json
 {
@@ -44,14 +56,12 @@ Add this to `~/.cursor/mcp.json`, or create the file if you don't have one:
     "oxen": {
       "url": "https://hub.oxen.ai/mcp",
       "headers": {
-        "Authorization": "Bearer YOUR_API_KEY"
+        "Authorization": "Bearer ${env:OXEN_API_KEY}"
       }
     }
   }
 }
 ```
-
-Cursor's own docs now call it Grok Build. The setup is the same.
 
 </Tab>
 <Tab title="Other apps">
@@ -64,120 +74,27 @@ Any app that supports remote MCP servers with a custom header can connect:
 | Transport | Streamable HTTP |
 | Header | `Authorization: Bearer YOUR_API_KEY` |
 
-If you're writing the agent yourself, see [MCP in Your Own Agent](/getting-started/mcp-own-agent).
-
 </Tab>
 </Tabs>
 
-**3. Restart your app and try it:**
-
-```text wrap
-Using Oxen, list my projects.
-```
-
 <Warning>
-The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. [Set a spending limit](/getting-started/mcp-tools-and-limits#limit-spending) before you let it run unattended, and never commit or share a file that has your key in it.
+The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. Never commit your key, and [set a spending limit](/getting-started/mcp-tools-and-limits#limit-spending) before you let an agent run unattended.
 </Warning>
 
-<Accordion title="Keep your key out of the app's settings">
+## 3. Make an image
 
-Save the key in an environment variable called `OXEN_API_KEY`, and give your app the variable's name. The variable has to be set whenever you start the app.
-
-- **Claude Code:** use `--header 'Authorization: Bearer ${OXEN_API_KEY}'`, with single quotes.
-- **Codex:** use `bearer_token_env_var = "OXEN_API_KEY"` in place of `http_headers`.
-- **Cursor:** use `"Bearer ${env:OXEN_API_KEY}"`.
-
-</Accordion>
-
-## Choose a project
-
-Your agent works in your Workbench playground unless you put a project at the end of the address:
-
-```
-https://hub.oxen.ai/mcp?project=ox/short-film
-```
-
-That's the project at `https://www.oxen.ai/ox/short-film`. You need write access to it, even to read files. In a terminal command, put quotes around the address.
-
-Generations in a team's project use the team's credits. In any other project they use yours, even if someone else owns it.
-
-To change projects later or work in several, see [Projects](/getting-started/mcp-tools-and-limits#projects).
-
-## Make and edit images and video
-
-Say "Oxen" when you ask for something, at least the first time. Codex and some other agents have an image tool of their own, and they use it unless you name ours.
-
-Say what you want and where to save it. Asking for the price first keeps you in charge of what you spend.
+Start your app from a terminal where the key is set, and ask:
 
 ```text wrap
 Using Oxen, find a cheap image model and tell me what one image costs. Wait for my OK. Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
 ```
 
-Video takes minutes. If your agent stops before a render is done, ask it to check on the render and save it. The render keeps going in the meantime.
+Your picture is saved in your playground in the [Workbench](https://www.oxen.ai/ai/workbench). Look in the folders panel on the left.
 
-Cropping, resizing, and converting images is free. So is trimming, joining, and reshaping video, and adding music or captions:
+If your app can't connect, see [Troubleshooting](/getting-started/mcp-troubleshooting).
 
-```text wrap
-Using Oxen, join shots/one.mp4 and shots/two.mp4 with a half second fade, lay music/theme.mp3 underneath, and save a vertical version to final/ad.mp4.
-```
+## Next
 
-
-### See your images and video
-
-Your agent gets back the path of each file it makes, and doesn't show you the picture in the chat. To look at them, open your project in the [Workbench](https://www.oxen.ai/ai/workbench). Everything your agent generates or edits is in the folders panel on the left.
-
-The agent can't see its own images either. Ask it to check them, and it has a vision model look for you with `analyze_media`, which costs credits.
-
-## Add a reference image
-
-Your agent can use any image, video, or audio file that is already in its project. Oxen's tools can't receive a picture you attach to the chat, and they don't accept a web address. Put the file in the project first:
-
-1. Open your project in the [Workbench](https://www.oxen.ai/ai/workbench). If you haven't [chosen a project](#choose-a-project), your agent works in the one called `playground`.
-2. In the folders panel on the left, click the **Upload files** button and pick your files.
-
-Then ask for the file by name, and your agent finds it:
-
-```text wrap
-Using Oxen, make a five second video that starts from the ox picture I just uploaded. The ox lifts its head and looks at the camera.
-```
-
-You can also right click the file, choose **Copy path**, and give your agent that path.
-
-An agent that runs on your computer, such as Claude Code, can also upload files for you. Ask it to, and give it the link to our [upload instructions](/examples/data/versioning#add-files).
-
-## Where the agent's work goes
-
-Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers. You and your teammates see it right away. Each change is its own commit, with a message that starts with `Agent (MCP):`. To undo one, restore the file from an earlier commit.
-
-A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
-
-If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. For now, deleting a file, copying over it, and media edits don't check. `write_file` also can't tell when the change came from another of your own agents. The older version stays in the project's history either way.
-
-## Troubleshooting
-
-Some apps only say that the connection failed. To check your key, run this in a terminal:
-
-```bash wrap
-curl https://hub.oxen.ai/api/mcp/settings -H "Authorization: Bearer YOUR_API_KEY"
-```
-
-If it shows your settings, the key works. If it says you must be authenticated, copy your key again from your [account settings](https://oxen.ai/settings/profile).
-
-| What you see | What to do |
-|---|---|
-| `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.`, or in Codex, `The oxen MCP server is not logged in.` | The key is missing, wrong, or revoked, or it's a [team key](/getting-started/team-api-keys), which doesn't work here. Check the key in your app's settings. |
-| `403` `Verify your email to use this account. We sent a link to your inbox.` | Open the link we emailed you, then connect again. |
-| `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Use a number from 0.01 to 10000, without a dollar sign or commas. |
-| `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
-| `There's no project ... you can open.` | Check the spelling of `project` in your URL. It has to be `namespace/name`, for a project your account can open. |
-| `The agent needs write access to this project.` | Ask the project's owner for write access, or use another project. |
-| `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another, or send `"default_project": null` to go back to your playground. Both are done [through the API](/getting-started/mcp-tools-and-limits#account-settings). |
-| `The account had no credits when this generation was refused.`, `This render needs up to ... and the account has ...`, or `The account doesn't have enough credits` | Add credits on Oxen, or ask the agent for a cheaper model. |
-| `Name a file in the repository, not a URL.` | The agent used a web address. [Add the file to the project](#add-a-reference-image) first. |
-| `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](/getting-started/mcp-tools-and-limits#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. |
-| `Someone else changed ... Nothing from this call was saved.` | Ask the agent to read the file again and repeat the change. |
-| `Couldn't confirm whether this call was saved` | Look for the change in your project before you ask the agent to repeat it. |
-| `You already have 2 video edits running. This one didn't start, and nothing was saved.` | This is about trimming, joining, and similar work. Videos you generate don't count. Wait for one to finish, then ask again. |
-| `Oxen is busy with other video edits. This one didn't start, and nothing was saved.` | Ask again in half a minute. |
-| `You're working in 10 projects over MCP, the most at once.` | Keep to one of them, or wait about half an hour for one to free up. |
-| The client tries to sign in with OAuth | It isn't sending the key. Set the `Authorization` header in its configuration. |
+- [Working with your agent](/getting-started/mcp-working-with-your-agent): use your own project, make and edit video, and give your agent pictures to start from.
+- [Tools and limits](/getting-started/mcp-tools-and-limits): what each tool does, what costs credits, and how to limit spending.
+- [Your own agent](/getting-started/mcp-own-agent): connect an agent you write yourself.
