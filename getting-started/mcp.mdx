@@ -11,6 +11,8 @@ Oxen.ai runs a remote [MCP](https://modelcontextprotocol.io) server. Connect an 
 | Transport | Streamable HTTP |
 | Authentication | `Authorization: Bearer YOUR_API_KEY` |
 
+Writing your own agent? See [MCP in Your Own Agent](/getting-started/mcp-own-agent).
+
 ## Before you start
 
 - **A personal API key.** Copy it from your [account settings](https://oxen.ai/settings/profile). OAuth sign-in isn't available yet, and [team API keys](/getting-started/team-api-keys) don't work with MCP.
@@ -226,133 +228,6 @@ Every file your agent writes, edits, moves, or deletes is committed to your proj
 A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
 
 If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. For now, deleting a file, copying over it, and media edits don't check. `write_file` also can't tell when the change came from another of your own agents. The older version stays in the project's history either way.
-
-## Your own agent
-
-Any MCP client that supports Streamable HTTP and custom headers can connect.
-
-Agents usually work out the order of calls from the tool descriptions. To make an image or video:
-
-1. `list_models` to pick a model, then `get_model_schema` for its parameters.
-2. `estimate_cost` to check the price.
-3. `generate` with `model`, `params`, and an `output_path`. Media inputs in `params` are paths of files in the project. It returns a `render_id` right away, before the render is done.
-4. `await_renders` with that id in a list, as in `{"render_ids": ["RENDER_ID"]}`. It waits up to 50 seconds. Call it again until it reports the path where the file was saved, or that the render failed.
-
-Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another. A key works until your agent has gone 30 minutes without a call.
-
-### Python
-
-Use the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), version 2 or later.
-
-```bash
-pip install "mcp>=2.3"
-```
-
-```python
-import asyncio
-import os
-
-import httpx2
-from mcp import Client
-from mcp.client.streamable_http import streamable_http_client
-
-URL = "https://hub.oxen.ai/mcp"
-
-
-async def main():
-    headers = {"Authorization": f"Bearer {os.environ['OXEN_API_KEY']}"}
-
-    async with httpx2.AsyncClient(headers=headers, timeout=120) as http:
-        async with Client(streamable_http_client(URL, http_client=http)) as client:
-            # Pass these names, descriptions, and input schemas to your model
-            tools = await client.list_tools()
-            for tool in tools.tools:
-                print(tool.name)
-
-            # Run the tool your model picked
-            result = await client.call_tool("list_projects", {})
-            print(result.is_error, result.content)
-
-
-asyncio.run(main())
-```
-
-When a tool fails, the result has `is_error` set and its text says what went wrong. Pass that text back to your model so it can correct the call. Do the same with the message of an `MCPError`, which the client raises when the arguments don't fit the tool. Each tool also has a `readOnlyHint` annotation (`tool.annotations.read_only_hint` in Python), which you can use to decide which calls need a person's approval.
-
-### Claude API
-
-With Claude's [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector), Claude calls Oxen's tools from Anthropic's servers and you don't need an MCP client. It calls them without asking you first. This example allows only tools that don't edit your files or spend Oxen credits. It needs a Claude API key in `ANTHROPIC_API_KEY`, along with your Oxen key.
-
-```bash
-pip install anthropic
-```
-
-```python
-import os
-
-import anthropic
-
-client = anthropic.Anthropic()
-
-response = client.beta.messages.create(
-    model="claude-opus-5-5",
-    max_tokens=2000,
-    betas=["mcp-client-2025-11-20"],
-    messages=[{"role": "user", "content": "Which Oxen video models are cheapest?"}],
-    mcp_servers=[
-        {
-            "type": "url",
-            "name": "oxen",
-            "url": "https://hub.oxen.ai/mcp",
-            "authorization_token": os.environ["OXEN_API_KEY"],
-        }
-    ],
-    tools=[
-        {
-            "type": "mcp_toolset",
-            "mcp_server_name": "oxen",
-            "default_config": {"enabled": False},
-            "configs": {
-                "list_models": {"enabled": True},
-                "get_model_schema": {"enabled": True},
-                "estimate_cost": {"enabled": True},
-            },
-        }
-    ],
-)
-
-print(response.content)
-```
-
-### Raw HTTP
-
-The server supports MCP's stateless `2026-07-28` revision, so one request is enough to call a tool. It also supports the earlier session-based revisions, which start with `initialize`.
-
-```bash
-curl https://hub.oxen.ai/mcp \
-  -H "Authorization: Bearer $OXEN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -H "MCP-Protocol-Version: 2026-07-28" \
-  -H "Mcp-Method: tools/call" \
-  -H "Mcp-Name: get_credits" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 1,
-    "method": "tools/call",
-    "params": {
-      "name": "get_credits",
-      "arguments": {},
-      "_meta": {
-        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-        "io.modelcontextprotocol/clientCapabilities": {},
-        "io.modelcontextprotocol/clientInfo": {"name": "my-agent", "version": "1.0"}
-      }
-    }
-  }'
-```
-
-The response is either JSON or a server-sent event with the JSON on its `data:` line, so handle both.
 
 ## Troubleshooting
 

@@ -61,6 +61,7 @@
               "getting-started/install",
               "getting-started/team-api-keys",
               "getting-started/mcp",
+              "getting-started/mcp-own-agent",
               {
                 "group": "💻 Command Line Interface",
                 "pages": [
