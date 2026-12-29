@@ -134,6 +134,8 @@ Using Oxen, join shots/one.mp4 and shots/two.mp4 with a half second fade, lay mu
 
 An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
 
+For now, your agents can work on two videos at a time this way, and pulling stills from a video counts as one. A third waits up to 20 seconds for its turn, and then it's refused. Videos you generate don't count. This limit is temporary.
+
 ### See your images and video
 
 Your agent gets back the path of each file it makes, and doesn't show you the picture in the chat. To look at them, open your project in the [Workbench](https://www.oxen.ai/ai/workbench). Everything your agent generates or edits is in the folders panel on the left.
@@ -376,5 +378,7 @@ If it shows your settings, the key works. If it says you must be authenticated, 
 | `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. |
 | `Someone else changed ... Nothing from this call was saved.` | Ask the agent to read the file again and repeat the change. |
 | `Couldn't confirm whether this call was saved` | Look for the change in your project before you ask the agent to repeat it. |
+| `You already have 2 video edits running. This one didn't start, and nothing was saved.` | This is about trimming, joining, and similar work. Videos you generate don't count. Wait for one to finish, then ask again. |
+| `Oxen is busy with other video edits. This one didn't start, and nothing was saved.` | Ask again in half a minute. |
 | `You're working in 10 projects over MCP, the most at once.` | Keep to one of them, or wait about half an hour for one to free up. |
 | The client tries to sign in with OAuth | It isn't sending the key. Set the `Authorization` header in its configuration. |
