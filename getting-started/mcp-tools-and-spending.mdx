@@ -1,6 +1,7 @@
 ---
-title: '🧰 MCP Tools and Limits'
-description: 'The tools your agent gets over MCP, what they cost, and how to limit what it can spend.'
+title: '🧰 MCP Tools and Spending Limits'
+sidebarTitle: '🧰 Tools and Spending Limits'
+description: "What each tool does, what costs credits, and how to limit what your agent can spend."
 ---
 
 ## Tools
@@ -59,14 +60,6 @@ curl -X PUT https://hub.oxen.ai/api/mcp/settings \
   -d '{"spend_limit_usd": 25}'
 ```
 
-You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](/getting-started/mcp-working-with-your-agent#choose-a-project). The change applies right away, even to an agent that's in the middle of something.
+You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](/getting-started/mcp-projects-and-files#choose-a-project). The change applies right away, even to an agent that's in the middle of something.
 
 Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
-
-## Limits on video work
-
-Trimming, joining, and reshaping video is free, with two limits.
-
-An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
-
-For now, your agents can work on two videos at a time this way, and pulling stills from a video counts as one. A third waits up to 20 seconds for its turn, and then it's refused. Videos you generate don't count. This limit is temporary.

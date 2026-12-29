@@ -1,0 +1,53 @@
+---
+title: '🎬 Make Images and Video with MCP'
+sidebarTitle: '🎬 Make Images and Video'
+description: "Ask your agent to generate and edit images and video, start from your own pictures, and see the results."
+---
+
+Say "Oxen" when you ask for something, at least the first time. Codex and some other agents have an image tool of their own, and they use it unless you name ours.
+
+Say what you want and where to save it. Asking for the price first keeps you in charge of what you spend.
+
+```text wrap
+Using Oxen, find a cheap image model and tell me what one image costs. Wait for my OK. Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
+```
+
+Video takes minutes. If your agent stops before a render is done, ask it to check on the render and save it. The render keeps going in the meantime.
+
+Cropping, resizing, and converting images is free. So is trimming, joining, and reshaping video, and adding music or captions:
+
+```text wrap
+Using Oxen, join shots/one.mp4 and shots/two.mp4 with a half second fade, lay music/theme.mp3 underneath, and save a vertical version to final/ad.mp4.
+```
+
+
+## See what your agent made
+
+Your agent gets back the path of each file it makes, and doesn't show you the picture in the chat. To look at them, open your project in the [Workbench](https://www.oxen.ai/ai/workbench). Everything your agent generates or edits is in the folders panel on the left.
+
+The agent can't see its own images either. Ask it to check them, and it has a vision model look for you with `analyze_media`, which costs credits.
+
+## Start from your own picture
+
+Your agent can use any image, video, or audio file that is already in its project. Oxen's tools can't receive a picture you attach to the chat, and they don't accept a web address. Put the file in the project first:
+
+1. Open your project in the [Workbench](https://www.oxen.ai/ai/workbench). If you haven't [chosen a project](/getting-started/mcp-projects-and-files#choose-a-project), your agent works in the one called `playground`.
+2. In the folders panel on the left, click the **Upload files** button and pick your files.
+
+Then ask for the file by name, and your agent finds it:
+
+```text wrap
+Using Oxen, make a five second video that starts from the ox picture I just uploaded. The ox lifts its head and looks at the camera.
+```
+
+You can also right click the file, choose **Copy path**, and give your agent that path.
+
+An agent that runs on your computer, such as Claude Code, can also upload files for you. Ask it to, and give it the link to our [upload instructions](/examples/data/versioning#add-files).
+
+## Limits on video work
+
+Trimming, joining, and reshaping video is free, with two limits.
+
+An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
+
+For now, your agents can work on two videos at a time this way, and pulling stills from a video counts as one. A third waits up to 20 seconds for its turn, and then it's refused. Videos you generate don't count. This limit is temporary.

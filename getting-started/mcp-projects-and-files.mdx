@@ -1,0 +1,31 @@
+---
+title: '📁 Projects and Files over MCP'
+sidebarTitle: '📁 Projects and Files'
+description: "Choose which project your agent works in, and see how its changes are saved."
+---
+
+## Choose a project
+
+Your agent works in your Workbench playground unless you put a project at the end of the address:
+
+```
+https://hub.oxen.ai/mcp?project=ox/short-film
+```
+
+That's the project at `https://www.oxen.ai/ox/short-film`. You need write access to it, even to read files. In a terminal command, put quotes around the address.
+
+Generations in a team's project use the team's credits. In any other project they use yours, even if someone else owns it.
+
+## Work in several projects
+
+Each connection works in one project, and an agent can't switch projects by itself. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`. You can work in up to 10 at once. A project stops counting a few minutes after it has gone 30 minutes without a call and its renders are done.
+
+To change a connection's project, change the address you gave your app. In Claude Code, run `claude mcp remove --scope user oxen` and add the server again.
+
+## How changes are saved
+
+Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers. You and your teammates see it right away. Each change is its own commit, with a message that starts with `Agent (MCP):`. To undo one, restore the file from an earlier commit.
+
+A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
+
+If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. For now, deleting a file, copying over it, and media edits don't check. `write_file` also can't tell when the change came from another of your own agents. The older version stays in the project's history either way.
