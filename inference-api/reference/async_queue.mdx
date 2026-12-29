@@ -5,7 +5,7 @@ description: "Enqueue image and video generation jobs that process in the backgr
 
 ## Why Use the Async Queue
 
-The synchronous endpoints (`/ai/images/generate`, `/ai/videos/generate`) block until the result is ready. For video generation, this can be 1-10+ minutes. The async queue returns immediately with generation IDs so you can:
+The synchronous endpoints (`/ai/images/generate`, `/ai/videos/generate`) block until the result is ready. For video generation, this can take from a minute to over an hour. The async queue returns immediately with generation IDs so you can:
 
 - Run many generations in parallel (up to 4 per request, no limit on total queued)
 - Avoid long-lived HTTP connections
@@ -180,9 +180,13 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 ### Polling Strategy
 
 - **Image generation** (FLUX, etc.): typically completes in 5-30 seconds. Poll every 2-5 seconds.
-- **Video generation** (Kling, etc.): typically takes 1-5 minutes. Poll every 10-30 seconds.
+- **Video generation** (Kling, etc.): often takes a few minutes, but long or high-resolution clips can take 30 minutes or more, and occasionally over an hour. Poll every 10-30 seconds.
 
 Poll until every generation's `status` is a terminal value (`succeeded`, `failed`, or `cancelled`), or until `count` reaches 0 when using the default active-only filter.
+
+<Warning>
+If your client stops polling, the generation keeps running. It still finishes, is saved, and is charged. Show a slow generation as still in progress rather than failed, and keep its `generation_id` so you can check it again later. Submitting the same request again starts, and charges for, a second generation. To stop one, [cancel it](#cancel-generation).
+</Warning>
 
 ---
 
