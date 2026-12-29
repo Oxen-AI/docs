@@ -1,120 +1,107 @@
 ---
 title: '🔌 MCP Server'
-description: 'Give Claude, Codex, or your own agent tools to work with your Oxen projects and generate media.'
+description: 'Give Claude Code, Codex, Cursor, or your own agent tools to work with your Oxen projects and generate media.'
 ---
 
-Oxen.ai runs a remote [MCP](https://modelcontextprotocol.io) server. Connect an agent to it and the agent can read and write files in your projects, and generate images, video, and audio with Oxen's models.
+Connect your agent to Oxen, and it can read and write files in your projects and generate images, video, and audio.
 
-| | |
-|---|---|
-| URL | `https://hub.oxen.ai/mcp` |
-| Transport | Streamable HTTP |
-| Authentication | `Authorization: Bearer YOUR_API_KEY` |
+## Connect your app
 
-The tools it gets, what they cost, and how to limit its spending are in [MCP Tools and Limits](/getting-started/mcp-tools-and-limits). To connect an agent you write yourself, see [MCP in Your Own Agent](/getting-started/mcp-own-agent).
+**1. Copy your personal API key** from your [account settings](https://oxen.ai/settings/profile).
 
-## Before you start
+**2. Add Oxen to your app,** with your key in place of `YOUR_API_KEY`:
 
-- **A personal API key.** Copy it from your [account settings](https://oxen.ai/settings/profile). OAuth sign-in isn't available yet, and [team API keys](/getting-started/team-api-keys) don't work with MCP.
+<Tabs>
+<Tab title="Claude Code">
 
-- **Your project's address.** The setup below uses `https://hub.oxen.ai/mcp`, which works in your Workbench playground. To use another project or a lower spending limit, [change the address](#choose-a-project) before you set up your app.
+Run this in a terminal:
 
-Put the key in an environment variable. The examples on this page read it from there.
-
-<CodeGroup>
-```bash macOS and Linux
-export OXEN_API_KEY="YOUR_API_KEY"
+```bash wrap
+claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header "Authorization: Bearer YOUR_API_KEY"
 ```
 
-```powershell Windows
-setx OXEN_API_KEY "YOUR_API_KEY"
-```
-</CodeGroup>
+</Tab>
+<Tab title="Codex">
 
-On macOS and Linux, add that line to your shell profile to keep it set in new terminals. On Windows, open a new terminal to use it.
+Add this to `~/.codex/config.toml`:
 
-<Warning>
-The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. Never commit your key, and [set a spending limit](/getting-started/mcp-tools-and-limits#limit-spending) before you let an agent run unattended.
-</Warning>
-
-## Claude Code
-
-```bash
-claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
-```
-
-Keep the single quotes. They save the variable's name in Claude Code's config instead of the key itself. `OXEN_API_KEY` has to be set whenever you start `claude`. `--scope user` makes the server available in all your projects.
-
-Check the connection:
-
-```bash
-claude mcp list
-```
-
-Output:
-
-```
-oxen: https://hub.oxen.ai/mcp (HTTP) - ✔ Connected
-```
-
-## Codex
-
-```bash
-codex mcp add oxen --url https://hub.oxen.ai/mcp --bearer-token-env-var OXEN_API_KEY
-```
-
-This adds the server to `~/.codex/config.toml`. We recommend adding the last setting by hand:
-
-```toml ~/.codex/config.toml
+```toml
 [mcp_servers.oxen]
 url = "https://hub.oxen.ai/mcp"
-bearer_token_env_var = "OXEN_API_KEY"
-# Codex gives up on a call after 60 seconds by default. Oxen allows up to 2 minutes.
+http_headers = { Authorization = "Bearer YOUR_API_KEY" }
+# Some calls take up to 2 minutes, and Codex gives up after 1 by default.
 tool_timeout_sec = 120
 ```
 
-Codex asks before it runs a tool that changes files or spends credits, unless you've turned its approvals off. It saves only the variable's name, and `OXEN_API_KEY` has to be set whenever you start `codex`. Run `codex mcp list` to see the saved server, or `/mcp` inside Codex to see its tools.
+</Tab>
+<Tab title="Cursor">
 
-## Cursor (now Grok Build)
+Add this to `~/.cursor/mcp.json`, or create the file if you don't have one:
 
-Add Oxen to `~/.cursor/mcp.json`. Create the file if you don't have one.
-
-```json ~/.cursor/mcp.json
+```json
 {
   "mcpServers": {
     "oxen": {
       "url": "https://hub.oxen.ai/mcp",
       "headers": {
-        "Authorization": "Bearer ${env:OXEN_API_KEY}"
+        "Authorization": "Bearer YOUR_API_KEY"
       }
     }
   }
 }
 ```
 
-Set `OXEN_API_KEY` in your shell profile or system environment, then restart Cursor so it can read the key. Open **Customize** in the sidebar to check that `oxen` is on. Cursor asks before it runs a tool unless you change its run mode.
+Cursor's own docs now call it Grok Build. The setup is the same.
+
+</Tab>
+<Tab title="Other apps">
+
+Any app that supports remote MCP servers with a custom header can connect:
+
+| | |
+|---|---|
+| URL | `https://hub.oxen.ai/mcp` |
+| Transport | Streamable HTTP |
+| Header | `Authorization: Bearer YOUR_API_KEY` |
+
+If you're writing the agent yourself, see [MCP in Your Own Agent](/getting-started/mcp-own-agent).
+
+</Tab>
+</Tabs>
+
+**3. Restart your app and try it:**
+
+```text wrap
+Using Oxen, list my projects.
+```
+
+<Warning>
+The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. [Set a spending limit](/getting-started/mcp-tools-and-limits#limit-spending) before you let it run unattended, and never commit or share a file that has your key in it.
+</Warning>
+
+<Accordion title="Keep your key out of the app's settings">
+
+Save the key in an environment variable called `OXEN_API_KEY`, and give your app the variable's name. The variable has to be set whenever you start the app.
+
+- **Claude Code:** use `--header 'Authorization: Bearer ${OXEN_API_KEY}'`, with single quotes.
+- **Codex:** use `bearer_token_env_var = "OXEN_API_KEY"` in place of `http_headers`.
+- **Cursor:** use `"Bearer ${env:OXEN_API_KEY}"`.
+
+</Accordion>
 
 ## Choose a project
 
-File and generation tools work in one project per connection. A project is an Oxen repository, named `namespace/name`, and you need write access to it, even to read files. The name is the end of the project's address on Oxen. The project at `https://www.oxen.ai/ox/short-film` is `ox/short-film`. Add it to the URL you give your app:
+Your agent works in your Workbench playground unless you put a project at the end of the address:
 
 ```
-https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
+https://hub.oxen.ai/mcp?project=ox/short-film
 ```
+
+That's the project at `https://www.oxen.ai/ox/short-film`. You need write access to it, even to read files. In a terminal command, put quotes around the address.
 
 Generations in a team's project use the team's credits. In any other project they use yours, even if someone else owns it.
 
-Without `project`, the connection uses your [default project](/getting-started/mcp-tools-and-limits#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call.
-
-To change the address later in Claude Code, run `claude mcp remove --scope user oxen` and add the server again. In Codex, edit `url` in `~/.codex/config.toml`, because adding the server again drops its other settings.
-
-<Note>
-Quote the URL in a shell command when it has options, because `?` and `&` are special characters there.
-</Note>
-
-To work in several projects, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
-
-You can work in up to 10 projects over MCP at once. A project stops counting a few minutes after it has gone 30 minutes without a call and its renders are done.
+To change projects later or work in several, see [Projects](/getting-started/mcp-tools-and-limits#projects).
 
 ## Make and edit images and video
 
@@ -178,7 +165,7 @@ If it shows your settings, the key works. If it says you must be authenticated, 
 
 | What you see | What to do |
 |---|---|
-| `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.`, or in Codex, `The oxen MCP server is not logged in.` | The key is missing, wrong, or revoked, or it's a team key. Check that `OXEN_API_KEY` is set in the shell that started your client. |
+| `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.`, or in Codex, `The oxen MCP server is not logged in.` | The key is missing, wrong, or revoked, or it's a [team key](/getting-started/team-api-keys), which doesn't work here. Check the key in your app's settings. |
 | `403` `Verify your email to use this account. We sent a link to your inbox.` | Open the link we emailed you, then connect again. |
 | `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Use a number from 0.01 to 10000, without a dollar sign or commas. |
 | `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |

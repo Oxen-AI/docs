@@ -54,7 +54,7 @@ Set your account's limit through the API:
 
 ```bash
 curl -X PUT https://hub.oxen.ai/api/mcp/settings \
-  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"spend_limit_usd": 25}'
 ```
@@ -70,3 +70,9 @@ Trimming, joining, and reshaping video is free, with two limits.
 An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
 
 For now, your agents can work on two videos at a time this way, and pulling stills from a video counts as one. A third waits up to 20 seconds for its turn, and then it's refused. Videos you generate don't count. This limit is temporary.
+
+## Projects
+
+Each connection works in one project, and an agent can't switch projects by itself. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`. You can work in up to 10 at once. A project stops counting a few minutes after it has gone 30 minutes without a call and its renders are done.
+
+To change a connection's project, change the address you gave your app. In Claude Code, run `claude mcp remove --scope user oxen` and add the server again.
