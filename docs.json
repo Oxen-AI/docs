@@ -52,7 +52,8 @@
                   "examples/fine-tuning/image_editing",
                   "examples/fine-tuning/video_generation"
                 ]
-              }
+              },
+              "getting-started/mcp-quickstart-link"
             ]
           },
           {
@@ -60,17 +61,6 @@
             "pages": [
               "getting-started/install",
               "getting-started/team-api-keys",
-              {
-                "group": "🔌 MCP Server",
-                "pages": [
-                  "getting-started/mcp",
-                  "getting-started/mcp-images-and-video",
-                  "getting-started/mcp-projects-and-files",
-                  "getting-started/mcp-tools-and-spending",
-                  "getting-started/mcp-troubleshooting",
-                  "getting-started/mcp-from-code"
-                ]
-              },
               {
                 "group": "💻 Command Line Interface",
                 "pages": [
@@ -211,6 +201,21 @@
                 ]
               },
               "fine-tuning-api/parameters"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "MCP",
+        "groups": [
+          {
+            "group": "MCP",
+            "pages": [
+              "getting-started/mcp",
+              "getting-started/mcp-generate",
+              "getting-started/mcp-tools-and-limits",
+              "getting-started/mcp-troubleshooting",
+              "getting-started/mcp-for-developers"
             ]
           }
         ]
