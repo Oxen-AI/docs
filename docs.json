@@ -211,6 +211,7 @@
           {
             "group": "MCP",
             "pages": [
+              "getting-started/mcp-overview",
               "getting-started/mcp-quickstart",
               "getting-started/mcp-generate",
               "getting-started/mcp-tools-and-limits",
