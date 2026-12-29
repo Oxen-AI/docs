@@ -11,7 +11,7 @@ Oxen.ai runs a remote [MCP](https://modelcontextprotocol.io) server. Connect an 
 | Transport | Streamable HTTP |
 | Authentication | `Authorization: Bearer YOUR_API_KEY` |
 
-Writing your own agent? See [MCP in Your Own Agent](/getting-started/mcp-own-agent).
+The tools it gets, what they cost, and how to limit its spending are in [MCP Tools and Limits](/getting-started/mcp-tools-and-limits). To connect an agent you write yourself, see [MCP in Your Own Agent](/getting-started/mcp-own-agent).
 
 ## Before you start
 
@@ -34,7 +34,7 @@ setx OXEN_API_KEY "YOUR_API_KEY"
 On macOS and Linux, add that line to your shell profile to keep it set in new terminals. On Windows, open a new terminal to use it.
 
 <Warning>
-The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. Never commit your key, and [set a spending limit](#limit-spending) before you let an agent run unattended.
+The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. Never commit your key, and [set a spending limit](/getting-started/mcp-tools-and-limits#limit-spending) before you let an agent run unattended.
 </Warning>
 
 ## Claude Code
@@ -104,7 +104,7 @@ https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO
 
 Generations in a team's project use the team's credits. In any other project they use yours, even if someone else owns it.
 
-Without `project`, the connection uses your [default project](#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call.
+Without `project`, the connection uses your [default project](/getting-started/mcp-tools-and-limits#account-settings), or your Workbench playground if you haven't set one. An agent can't switch projects in a tool call.
 
 To change the address later in Claude Code, run `claude mcp remove --scope user oxen` and add the server again. In Codex, edit `url` in `~/.codex/config.toml`, because adding the server again drops its other settings.
 
@@ -134,9 +134,6 @@ Cropping, resizing, and converting images is free. So is trimming, joining, and 
 Using Oxen, join shots/one.mp4 and shots/two.mp4 with a half second fade, lay music/theme.mp3 underneath, and save a vertical version to final/ad.mp4.
 ```
 
-An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
-
-For now, your agents can work on two videos at a time this way, and pulling stills from a video counts as one. A third waits up to 20 seconds for its turn, and then it's refused. Videos you generate don't count. This limit is temporary.
 
 ### See your images and video
 
@@ -160,66 +157,6 @@ Using Oxen, make a five second video that starts from the ox picture I just uplo
 You can also right click the file, choose **Copy path**, and give your agent that path.
 
 An agent that runs on your computer, such as Claude Code, can also upload files for you. Ask it to, and give it the link to our [upload instructions](/examples/data/versioning#add-files).
-
-## Limit spending
-
-Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** by default. It covers everything your agents spend over MCP, across all clients and projects. Use `spend_cap` in the URL to set a lower limit, in dollars, for one connection:
-
-```
-https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
-```
-
-The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. If other agents have already spent $5, a connection with `spend_cap=5` can't generate anything. A `spend_cap` above your account's limit has no effect.
-
-Treat the limit as a guardrail. Some models can't be priced before they run, and one of those renders can go past it. It also covers only MCP. An agent that can run commands on your computer could spend through our HTTP API, which has no such limit.
-
-### Account settings
-
-Set your account's limit through the API:
-
-```bash
-curl -X PUT https://hub.oxen.ai/api/mcp/settings \
-  -H "Authorization: Bearer $OXEN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"spend_limit_usd": 25}'
-```
-
-You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](#choose-a-project). The change applies right away, even to an agent that's in the middle of something.
-
-Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
-
-## Tools
-
-| Tool | What it does |
-|---|---|
-| `list_projects` | Lists your projects and your teams', with your access to each |
-| `get_credits` | Shows your credits and each of your teams' |
-| `list_dir` | Lists a folder |
-| `glob` | Finds files by path pattern, such as `shots/**/*.png` |
-| `find_files` | Finds files by subject, from their names and the prompts that made them |
-| `read_file` | Reads text, and the text of PDF, Word, and PowerPoint files. It doesn't return an image's pixels. |
-| `write_file` | Creates or overwrites a text file |
-| `copy_file` | Copies a file |
-| `move_file` | Moves or renames files and folders |
-| `delete_file` | Deletes a file |
-| `list_models` | Lists image, video, audio, and 3D models with their prices |
-| `get_model_schema` | Gets a model's parameters |
-| `estimate_cost` | Prices generations, and checks them against your spending limit |
-| `generate` | Starts a render. **Costs credits.** |
-| `await_renders` | Waits for renders and saves the finished files |
-| `analyze_media` | Has a vision model answer a question about images, video, or audio. **Costs credits.** |
-| `analyze_document` | Has a model read whole documents, such as a pitch deck or a script, and answer a question about them. **Costs credits.** |
-| `probe_media` | Reads a media file's size, length, and format |
-| `extract_frames` | Saves stills from a video |
-| `contact_sheet` | Lays images out on one sheet |
-| `resize_image`, `crop_image`, `convert_image` | Edit an image |
-| `trim_video`, `concat_videos`, `reframe_video` | Cut, join, and reshape video |
-| `add_audio` | Adds sound to a video |
-| `compose` | Renders a timeline of clips with transitions, music, and captions |
-
-Only `generate`, `analyze_media`, and `analyze_document` cost credits. The editing tools are free.
-
-Models billed by running time, such as custom deployments, can't be used over MCP.
 
 ## Where the agent's work goes
 
@@ -247,10 +184,10 @@ If it shows your settings, the key works. If it says you must be authenticated, 
 | `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
 | `There's no project ... you can open.` | Check the spelling of `project` in your URL. It has to be `namespace/name`, for a project your account can open. |
 | `The agent needs write access to this project.` | Ask the project's owner for write access, or use another project. |
-| `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another, or send `"default_project": null` to go back to your playground. Both are done [through the API](#account-settings). |
+| `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another, or send `"default_project": null` to go back to your playground. Both are done [through the API](/getting-started/mcp-tools-and-limits#account-settings). |
 | `The account had no credits when this generation was refused.`, `This render needs up to ... and the account has ...`, or `The account doesn't have enough credits` | Add credits on Oxen, or ask the agent for a cheaper model. |
 | `Name a file in the repository, not a URL.` | The agent used a web address. [Add the file to the project](#add-a-reference-image) first. |
-| `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. |
+| `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](/getting-started/mcp-tools-and-limits#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. |
 | `Someone else changed ... Nothing from this call was saved.` | Ask the agent to read the file again and repeat the change. |
 | `Couldn't confirm whether this call was saved` | Look for the change in your project before you ask the agent to repeat it. |
 | `You already have 2 video edits running. This one didn't start, and nothing was saved.` | This is about trimming, joining, and similar work. Videos you generate don't count. Wait for one to finish, then ask again. |

@@ -1,0 +1,72 @@
+---
+title: '🧰 MCP Tools and Limits'
+description: 'The tools your agent gets over MCP, what they cost, and how to limit what it can spend.'
+---
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `list_projects` | Lists your projects and your teams', with your access to each |
+| `get_credits` | Shows your credits and each of your teams' |
+| `list_dir` | Lists a folder |
+| `glob` | Finds files by path pattern, such as `shots/**/*.png` |
+| `find_files` | Finds files by subject, from their names and the prompts that made them |
+| `read_file` | Reads text, and the text of PDF, Word, and PowerPoint files. It doesn't return an image's pixels. |
+| `write_file` | Creates or overwrites a text file |
+| `copy_file` | Copies a file |
+| `move_file` | Moves or renames files and folders |
+| `delete_file` | Deletes a file |
+| `list_models` | Lists image, video, audio, and 3D models with their prices |
+| `get_model_schema` | Gets a model's parameters |
+| `estimate_cost` | Prices generations, and checks them against your spending limit |
+| `generate` | Starts a render. **Costs credits.** |
+| `await_renders` | Waits for renders and saves the finished files |
+| `analyze_media` | Has a vision model answer a question about images, video, or audio. **Costs credits.** |
+| `analyze_document` | Has a model read whole documents, such as a pitch deck or a script, and answer a question about them. **Costs credits.** |
+| `probe_media` | Reads a media file's size, length, and format |
+| `extract_frames` | Saves stills from a video |
+| `contact_sheet` | Lays images out on one sheet |
+| `resize_image`, `crop_image`, `convert_image` | Edit an image |
+| `trim_video`, `concat_videos`, `reframe_video` | Cut, join, and reshape video |
+| `add_audio` | Adds sound to a video |
+| `compose` | Renders a timeline of clips with transitions, music, and captions |
+
+Only `generate`, `analyze_media`, and `analyze_document` cost credits. The editing tools are free.
+
+Models billed by running time, such as custom deployments, can't be used over MCP.
+
+## Limit spending
+
+Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** by default. It covers everything your agents spend over MCP, across all clients and projects. Use `spend_cap` in the URL to set a lower limit, in dollars, for one connection:
+
+```
+https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
+```
+
+The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. If other agents have already spent $5, a connection with `spend_cap=5` can't generate anything. A `spend_cap` above your account's limit has no effect.
+
+Treat the limit as a guardrail. Some models can't be priced before they run, and one of those renders can go past it. It also covers only MCP. An agent that can run commands on your computer could spend through our HTTP API, which has no such limit.
+
+### Account settings
+
+Set your account's limit through the API:
+
+```bash
+curl -X PUT https://hub.oxen.ai/api/mcp/settings \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"spend_limit_usd": 25}'
+```
+
+You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](/getting-started/mcp#choose-a-project). The change applies right away, even to an agent that's in the middle of something.
+
+Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
+
+## Limits on video work
+
+Trimming, joining, and reshaping video is free, with two limits.
+
+An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
+
+For now, your agents can work on two videos at a time this way, and pulling stills from a video counts as one. A third waits up to 20 seconds for its turn, and then it's refused. Videos you generate don't count. This limit is temporary.
