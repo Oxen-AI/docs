@@ -59,7 +59,7 @@ curl -X PUT https://hub.oxen.ai/api/mcp/settings \
   -d '{"spend_limit_usd": 25}'
 ```
 
-You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](/getting-started/mcp-generate#choose-a-project). The change applies right away, even to an agent that's in the middle of something.
+You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](/getting-started/mcp-usage#choose-a-project). The change applies right away, even to an agent that's in the middle of something.
 
 Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
 
