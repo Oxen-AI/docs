@@ -53,7 +53,7 @@
                   "examples/fine-tuning/video_generation"
                 ]
               },
-              "getting-started/mcp-quickstart-link"
+              "getting-started/mcp"
             ]
           },
           {
@@ -211,7 +211,7 @@
           {
             "group": "MCP",
             "pages": [
-              "getting-started/mcp",
+              "getting-started/mcp-quickstart",
               "getting-started/mcp-generate",
               "getting-started/mcp-tools-and-limits",
               "getting-started/mcp-troubleshooting",

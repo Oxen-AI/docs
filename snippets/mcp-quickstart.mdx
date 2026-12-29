@@ -1,0 +1,95 @@
+Connect your agent to Oxen, and it can read and write files in your projects and generate images, video, and audio.
+
+## 1. Save your API key
+
+Copy your personal API key from your [account settings](https://oxen.ai/settings/profile), and put it in an environment variable:
+
+<CodeGroup>
+```bash macOS and Linux
+export OXEN_API_KEY="YOUR_API_KEY"
+```
+
+```powershell Windows
+setx OXEN_API_KEY "YOUR_API_KEY"
+```
+</CodeGroup>
+
+On macOS and Linux, add that line to your shell profile to keep it set in new terminals. On Windows, open a new terminal to use it.
+
+## 2. Add Oxen to your app
+
+<Tabs>
+<Tab title="Claude Code">
+
+Run this in a terminal. Keep the single quotes, which save the variable's name in Claude Code's settings and leave your key out of them.
+
+```bash wrap
+claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
+```
+
+</Tab>
+<Tab title="Codex">
+
+Add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.oxen]
+url = "https://hub.oxen.ai/mcp"
+bearer_token_env_var = "OXEN_API_KEY"
+# Some calls take up to 2 minutes, and Codex gives up after 1 by default.
+tool_timeout_sec = 120
+```
+
+</Tab>
+<Tab title="Cursor (now Grok Build)">
+
+Add this to `~/.cursor/mcp.json`. Create the file if you don't have one.
+
+```json
+{
+  "mcpServers": {
+    "oxen": {
+      "url": "https://hub.oxen.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:OXEN_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+</Tab>
+<Tab title="Other apps">
+
+Any app that supports remote MCP servers with a custom header can connect:
+
+| | |
+|---|---|
+| URL | `https://hub.oxen.ai/mcp` |
+| Transport | Streamable HTTP |
+| Header | `Authorization: Bearer YOUR_API_KEY` |
+
+</Tab>
+</Tabs>
+
+<Warning>
+The agent acts as you. It can change files in any project you can write to, and its generations are charged to you or your team. Never commit your key, and [set a spending limit](/getting-started/mcp-tools-and-limits#limit-spending) before you let an agent run unattended.
+</Warning>
+
+## 3. Make an image
+
+Start your app from a terminal where the key is set, and ask:
+
+```text wrap
+Using Oxen, find a cheap image model and tell me what one image costs. Wait for my OK. Then generate a watercolor of an ox in a meadow and save it to images/ox.png.
+```
+
+Your picture is saved in your playground in the [Workbench](https://www.oxen.ai/ai/workbench). Look in the folders panel on the left.
+
+If your app can't connect, see [Troubleshooting](/getting-started/mcp-troubleshooting).
+
+## Next
+
+- [Generate with MCP](/getting-started/mcp-generate): make and edit images and video, start from your own pictures, and work in your own projects.
+- [MCP Tools and Limits](/getting-started/mcp-tools-and-limits): what each tool does, what costs credits, and how to limit spending.
+- [MCP for Developers](/getting-started/mcp-for-developers): use Oxen in an agent you write yourself.
