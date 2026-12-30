@@ -32,17 +32,17 @@ description: "What each tool does, how changes are saved, choosing a project, an
 | `add_audio` | Adds sound to a video |
 | `compose` | Renders a timeline of clips with transitions, music, and captions |
 
-Only `generate`, `analyze_media`, and `analyze_document` cost credits. The editing tools are free.
+Everything else is free.
 
 Models billed by running time, such as custom deployments, can't be used over MCP.
 
 ## How changes are saved
 
-Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers. You and your teammates see it right away. Each change is its own commit, with a message that starts with `Agent (MCP):`. To undo one, restore the file from an earlier commit.
+Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers. Each change is its own commit, with a message that starts with `Agent (MCP):`.
 
 A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
 
-If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. For now, deleting a file, copying over it, and media edits don't check. `write_file` also can't tell when the change came from another of your own agents. The older version stays in the project's history either way.
+If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. Deleting a file, copying over it, and media edits don't check yet. The older version stays in the project's history.
 
 ## Choose a project
 
@@ -52,20 +52,15 @@ Your agent works in your Workbench playground unless you put a project at the en
 https://hub.oxen.ai/mcp?project=ox/short-film
 ```
 
-That's the project at `https://www.oxen.ai/ox/short-film`. You need write access to it, even to read files. In a terminal command, put quotes around the address.
+That's the project at `https://www.oxen.ai/ox/short-film`. You need write access to it, even to read files.
 
 Generations in a team's project use the team's credits. In any other project they use yours, even if someone else owns it.
 
 ### Work in several projects
 
-Each connection works in one project, and an agent can't switch projects by itself. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`. You can work in up to 10 at once. A project stops counting a few minutes after it has gone 30 minutes without a call and its renders are done.
+Each connection works in one project. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
 
-To change a connection's project, change the address you gave your app. In Claude Code, remove the server and add it again with the new address:
-
-```bash wrap
-claude mcp remove --scope user oxen
-claude mcp add --transport http --scope user oxen 'https://hub.oxen.ai/mcp?project=ox/short-film' --header 'Authorization: Bearer ${OXEN_API_KEY}'
-```
+To change a connection's project, change the address you gave your app. In Claude Code, that means removing the server and adding it again.
 
 ## Limit spending
 
@@ -75,7 +70,7 @@ Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** 
 https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
 ```
 
-The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. If other agents have already spent $5, a connection with `spend_cap=5` can't generate anything. A `spend_cap` above your account's limit has no effect.
+The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. A `spend_cap` above your account's limit has no effect.
 
 Treat the limit as a guardrail. Some models can't be priced before they run, and one of those renders can go past it. It also covers only MCP. An agent that can run commands on your computer could spend through our HTTP API, which has no such limit.
 
@@ -90,14 +85,12 @@ curl -X PUT https://hub.oxen.ai/api/mcp/settings \
   -d '{"spend_limit_usd": 25}'
 ```
 
-You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](#choose-a-project). The change applies right away, even to an agent that's in the middle of something.
+You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](#choose-a-project). The change applies right away.
 
 Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
 
 ## Limits on video work
 
-Trimming, joining, and reshaping video is free, with two limits.
+Trimming, joining, and other video edits stop after 90 seconds, and nothing is saved.
 
-An edit that takes longer than 90 seconds is stopped, and nothing is saved. Ask for a shorter video or a lower resolution.
-
-For now, your agents can work on two videos at a time this way, and pulling stills from a video counts as one. A third waits up to 20 seconds for its turn, and then it's refused. Videos you generate don't count. This limit is temporary.
+Your agents can run two at a time. A third waits up to 20 seconds, and then it's refused. Generating video doesn't count. This limit is temporary.

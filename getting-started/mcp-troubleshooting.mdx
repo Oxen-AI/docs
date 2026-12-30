@@ -3,40 +3,28 @@ title: 'Troubleshooting'
 description: "What to do when your agent can't connect to Oxen or a tool returns an error."
 ---
 
-Some apps only say that the connection failed. To check your key, open a new terminal and run this:
+Some apps only say that the connection failed. To check your key, run this in a terminal:
 
-<CodeGroup>
-```bash macOS and Linux
+```bash wrap
 curl https://hub.oxen.ai/api/mcp/settings -H "Authorization: Bearer $OXEN_API_KEY"
 ```
 
-```powershell Windows
-curl.exe https://hub.oxen.ai/api/mcp/settings -H "Authorization: Bearer $env:OXEN_API_KEY"
-```
-</CodeGroup>
-
-If it shows your settings, your key is saved and works. If it says you must be authenticated, [save your key again](/getting-started/mcp-quickstart#1-save-your-api-key).
+If it shows your settings, the key works.
 
 | What you see | What to do |
 |---|---|
-| `Missing environment variables: OXEN_API_KEY`, or in Codex, `initialization failed` | [Save your key](/getting-started/mcp-quickstart#1-save-your-api-key), then start your app from a new terminal. |
-| `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.`, or in Codex, `The oxen MCP server is not logged in.` | The key is missing, wrong, or revoked, or it's a [team key](/getting-started/team-api-keys), which doesn't work here. Check that `OXEN_API_KEY` is set in the terminal that started your app. |
-| `403` `Verify your email to use this account. We sent a link to your inbox.` | Open the link we emailed you, then connect again. |
-| `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Use a number from 0.01 to 10000, without a dollar sign or commas. |
+| `Missing environment variables: OXEN_API_KEY`, or in Codex, `initialization failed` | Set `OXEN_API_KEY` in the terminal you start your app from. |
+| `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.`, or in Codex, `The oxen MCP server is not logged in.` | The key is missing, wrong, or revoked, or it's a [team key](/getting-started/team-api-keys), which doesn't work here. |
 | `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
-| `There's no project ... you can open.` | Check the spelling of `project` in your URL. It has to be `namespace/name`, for a project your account can open. |
-| `The agent needs write access to this project.` | Ask the project's owner for write access, or use another project. |
+| `There's no project ... you can open.` | `project` has to be `namespace/name`, for a project your account can open. |
 | `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another, or send `"default_project": null` to go back to your playground. Both are done [through the API](/getting-started/mcp-tools-and-settings#account-settings). |
-| `The account had no credits when this generation was refused.`, `This render needs up to ... and the account has ...`, or `The account doesn't have enough credits` | Add credits under **Billing** in your Oxen settings, or ask the agent for a cheaper model. |
 | `Name a file in the repository, not a URL.` | The agent used a web address. [Add the file to the project](/getting-started/mcp-usage#start-from-your-own-picture) first. |
-| `... is left of the ... you can spend over MCP in 24 hours` | This generation would go past your [spending limit](/getting-started/mcp-tools-and-settings#limit-spending). Ask for a cheaper model, raise the limit, or wait for earlier spending to pass out of the 24 hours. If the message names `spend_cap`, change it in the address you gave your app. |
-| `Someone else changed ... Nothing from this call was saved.` | Ask the agent to read the file again and repeat the change. |
+| `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](/getting-started/mcp-tools-and-settings#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. If the message names `spend_cap`, change it in the address you gave your app. |
 | `Couldn't confirm whether this call was saved` | Look for the change in your project before you ask the agent to repeat it. |
-| `You already have 2 video edits running. This one didn't start, and nothing was saved.` | This is about trimming, joining, and similar work. Videos you generate don't count. Wait for one to finish, then ask again. |
-| `Oxen is busy with other video edits. This one didn't start, and nothing was saved.` | Ask again in half a minute. |
+| `You already have 2 video edits running. This one didn't start, and nothing was saved.` | Wait for one to finish. This is about trimming, joining, and similar work. Videos you generate don't count. |
 | `You're working in 10 projects over MCP, the most at once.` | Keep to one of them, or wait about half an hour for one to free up. |
 | The client tries to sign in with OAuth | It isn't sending the key. Set the `Authorization` header in its configuration. |
 
 ## Still stuck?
 
-Ask in our [Discord](https://discord.com/invite/s3tBEn7Ptg), or email our support team at [support@oxen.ai](mailto:support@oxen.ai). Tell us which app you're using and paste the error you see, but leave out your API key.
+Join our [Discord](https://discord.com/invite/s3tBEn7Ptg), or email our support team at [support@oxen.ai](mailto:support@oxen.ai). Tell us which app you're using and the error you see.

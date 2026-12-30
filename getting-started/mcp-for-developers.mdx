@@ -3,9 +3,7 @@ title: 'For Developers'
 description: "Use the Oxen MCP server in an agent you write, with Python, the Claude API, or plain HTTP."
 ---
 
-This page is for agents you write yourself. To connect an app such as Claude Code, Codex, or Cursor, see the [quickstart](/getting-started/mcp-quickstart).
-
-Any MCP client that supports Streamable HTTP and custom headers can connect. The address is `https://hub.oxen.ai/mcp`, and your personal API key goes in the `Authorization` header. The examples here read it from `OXEN_API_KEY`, the environment variable [the quickstart](/getting-started/mcp-quickstart#1-save-your-api-key) sets up.
+Any MCP client that supports Streamable HTTP and custom headers can connect. The address is `https://hub.oxen.ai/mcp`, and your personal API key goes in the `Authorization` header. The examples here read it from `OXEN_API_KEY`.
 
 ## Making images and video
 
@@ -13,14 +11,14 @@ Agents usually work out the order of calls from the tool descriptions. To make a
 
 1. `list_models` to pick a model, then `get_model_schema` for its parameters.
 2. `estimate_cost` to check the price.
-3. `generate` with `model` and `params`. Media inputs in `params` are paths of files in the project. Add an `output_path`, such as `images/ox.png`, to choose where the file goes. Without one, it goes at the top level of the project, named by the project's naming template. It returns a `render_id` right away, before the render is done.
+3. `generate` with `model` and `params`. Media inputs in `params` are paths of files in the project. Add an `output_path`, such as `images/ox.png`, to choose where the file goes. Without one, it goes at the top level of the project, named by the project's naming template. It returns a `render_id` right away.
 4. `await_renders` with that id in a list, as in `{"render_ids": ["RENDER_ID"]}`. It waits up to 50 seconds. Call it again until it reports the path where the file was saved, or that the render failed.
 
 Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another. A key works until your agent has gone 30 minutes without a call.
 
 ## Python
 
-Use the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), version 2 or later.
+Use the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk).
 
 ```bash
 pip install "mcp>=2.3"
@@ -36,7 +34,6 @@ from mcp.client.streamable_http import streamable_http_client
 
 URL = "https://hub.oxen.ai/mcp"
 
-
 async def main():
     headers = {"Authorization": f"Bearer {os.environ['OXEN_API_KEY']}"}
 
@@ -51,7 +48,6 @@ async def main():
             result = await client.call_tool("list_projects", {})
             print(result.is_error, result.content)
 
-
 asyncio.run(main())
 ```
 
@@ -59,7 +55,7 @@ When a tool fails, the result has `is_error` set and its text says what went wro
 
 ## Claude API
 
-With Claude's [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector), Claude calls Oxen's tools from Anthropic's servers and you don't need an MCP client. It calls them without asking you first. This example allows only tools that don't edit your files or spend Oxen credits. It needs a Claude API key in `ANTHROPIC_API_KEY`, along with your Oxen key.
+With Claude's [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector), Claude calls Oxen's tools from Anthropic's servers and you don't need an MCP client. It calls them without asking you first. This example allows only tools that don't edit your files or spend Oxen credits.
 
 ```bash
 pip install anthropic
