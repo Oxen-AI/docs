@@ -19,7 +19,7 @@ If it shows your settings, your key is saved and works. If it says you must be a
 
 | What you see | What to do |
 |---|---|
-| `Missing environment variables: OXEN_API_KEY`, or in Codex, `Environment variable OXEN_API_KEY for MCP server 'oxen' is not set` | [Save your key](/getting-started/mcp-quickstart#1-save-your-api-key), then start your app from a new terminal. |
+| `Missing environment variables: OXEN_API_KEY`, or in Codex, `initialization failed` | [Save your key](/getting-started/mcp-quickstart#1-save-your-api-key), then start your app from a new terminal. |
 | `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.`, or in Codex, `The oxen MCP server is not logged in.` | The key is missing, wrong, or revoked, or it's a [team key](/getting-started/team-api-keys), which doesn't work here. Check that `OXEN_API_KEY` is set in the terminal that started your app. |
 | `403` `Verify your email to use this account. We sent a link to your inbox.` | Open the link we emailed you, then connect again. |
 | `400` `spend_cap is a dollar amount, such as 5 or 2.50.` | Use a number from 0.01 to 10000, without a dollar sign or commas. |
