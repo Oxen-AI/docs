@@ -20,9 +20,16 @@ Then tell your agent where the list and the finished ones are:
 Do the ones in specs/empty-states.csv. The rest of the set is in illustrations.
 ```
 
-<img alt="Three existing illustrations beside three new ones in the same style" className="rounded-xl" src="/images/mcp/empty-states.png" />
+<Columns cols={2}>
+  <Frame caption="Already in the project, used as references">
+    <img alt="A shopping cart, two chairs at a table, and an open folder" src="/images/mcp/empty-states-existing.png" />
+  </Frame>
+  <Frame caption="Made by the agent">
+    <img alt="A magnifying glass over paper, an open mailbox, and a cloud with an unplugged cable" src="/images/mcp/empty-states-new.png" />
+  </Frame>
+</Columns>
 
-We ran this in Claude Code. The three on the left were already in the project, and it made the three on the right for less than 10 cents. It used the old ones as references, checked each new one against the list, and laid them out on one sheet.
+We ran this in Claude Code, and the new ones cost less than 10 cents. It checked each one against the list and laid them out on one sheet.
 
 When the list changes, say which one to redo:
 
