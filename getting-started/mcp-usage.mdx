@@ -61,7 +61,7 @@ claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --head
 claude -p "Do the ones in specs/empty-states.md. The rest of the set is in illustrations." --allowedTools "mcp__oxen" < /dev/null
 ```
 
-The first line connects a new machine to Oxen. Leave it out where you've already done that.
+Skip the first line if you've already connected Claude Code to Oxen on that machine.
 
 `--allowedTools "mcp__oxen"` lets it use every Oxen tool without asking, including the ones that spend credits. [Set a spending cap](/getting-started/mcp-tools-and-settings#limit-spending) first.
 
