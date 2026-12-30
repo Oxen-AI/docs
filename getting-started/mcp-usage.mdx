@@ -54,11 +54,14 @@ The prompts can be that short because the rest is in `CLAUDE.md`. Codex and Curs
 
 ## Run it unattended
 
-In Claude Code, `-p` runs one prompt and exits, so the same job works in a script. In CI, run the [quickstart's](/getting-started/mcp-quickstart#2-connect-to-oxen-mcp) `claude mcp add` command first.
+In Claude Code, `-p` runs one prompt and exits, so you can run the same job from a script or in CI:
 
 ```bash wrap
+claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
 claude -p "Do the ones in specs/empty-states.md. The rest of the set is in illustrations." --allowedTools "mcp__oxen" < /dev/null
 ```
+
+The first line connects a new machine to Oxen. Leave it out where you've already done that.
 
 `--allowedTools "mcp__oxen"` lets it use every Oxen tool without asking, including the ones that spend credits. [Set a spending cap](/getting-started/mcp-tools-and-settings#limit-spending) first.
 
