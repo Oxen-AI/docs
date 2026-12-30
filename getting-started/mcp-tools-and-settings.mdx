@@ -1,0 +1,102 @@
+---
+title: 'Tools and Settings'
+description: "What each tool does, how changes are saved, choosing a project, and the limits on spending and video work."
+---
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `list_projects` | Lists your projects and your teams', with your access to each |
+| `get_credits` | Shows your credits and each of your teams' |
+| `list_dir` | Lists a folder |
+| `glob` | Finds files by path pattern, such as `shots/**/*.png` |
+| `find_files` | Finds files by subject, from their names and the prompts that made them |
+| `read_file` | Reads text, and the text of PDF, Word, and PowerPoint files. It doesn't return an image's pixels. |
+| `write_file` | Creates or overwrites a text file |
+| `copy_file` | Copies a file |
+| `move_file` | Moves or renames files and folders |
+| `delete_file` | Deletes a file |
+| `list_models` | Lists image, video, audio, and 3D models with their prices |
+| `get_model_schema` | Gets a model's parameters |
+| `estimate_cost` | Prices generations, and checks them against your spending limit |
+| `generate` | Starts a render. **Costs credits.** |
+| `await_renders` | Waits for renders and saves the finished files |
+| `analyze_media` | Has a vision model answer a question about images, video, or audio. Your agent can't see its own images without it. **Costs credits.** |
+| `analyze_document` | Has a model read whole documents, such as a pitch deck or a script, and answer a question about them. **Costs credits.** |
+| `probe_media` | Reads a media file's size, length, and format |
+| `extract_frames` | Saves stills from a video |
+| `contact_sheet` | Lays images out on one sheet |
+| `resize_image`, `crop_image`, `convert_image` | Edit an image |
+| `trim_video`, `concat_videos`, `reframe_video` | Cut, join, and reshape video |
+| `add_audio` | Adds sound to a video |
+| `compose` | Renders a timeline of clips with transitions, music, and captions |
+
+Tools that aren't marked "Costs credits" are free.
+
+Models billed by running time, such as custom deployments, can't be used over MCP.
+
+## Use your own pictures
+
+Your agent can use any image, video, or audio file in its project. It can't use a picture you attach to the chat, or a web address. Upload the file first, with the **Upload files** button in the folders panel of the [Workbench](https://www.oxen.ai/ai/workbench), and then ask for it by name. You can also right click the file, choose **Copy path**, and give your agent that path.
+
+An agent that runs on your computer, such as Claude Code, can upload files for you if you give it our [upload instructions](/examples/data/versioning#add-files).
+
+## How changes are saved
+
+Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers. Each change is its own commit, with a message that starts with `Agent (MCP):`.
+
+If you don't say where to save a render, it goes at the top level of your project, named by the project's naming template. It's committed when the agent collects it with `await_renders`. Video takes minutes, so if your agent stops early, ask it to check on the render. If it never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
+
+If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. Deleting a file, copying over it, and media edits don't check yet. The older version stays in the project's history.
+
+## Choose a project
+
+Your agent works in your Workbench playground unless you put a project at the end of the address:
+
+```
+https://hub.oxen.ai/mcp?project=ox/short-film
+```
+
+That's the project at `https://www.oxen.ai/ox/short-film`. You need write access to it, even to read files.
+
+Generations in a team's project use the team's credits. In any other project they use yours, even if someone else owns it.
+
+### Work in several projects
+
+Each connection works in one project. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
+
+To change a connection's project, change the address you gave your app. In Claude Code, that means removing the server and adding it again.
+
+## Limit spending
+
+Generations over MCP stop at a spending limit, **$100 over a rolling 24 hours** by default. It covers everything your agents spend over MCP, across all clients and projects. Use `spend_cap` in the URL to set a lower limit, in dollars, for one connection:
+
+```
+https://hub.oxen.ai/mcp?project=YOUR_NAMESPACE/YOUR_REPO&spend_cap=5
+```
+
+The cap is compared with your total MCP spending over the last 24 hours, not only this connection's. A `spend_cap` above your account's limit has no effect.
+
+Treat the limit as a guardrail. Some models can't be priced before they run, and one of those renders can go past it. It also covers only MCP. An agent that can run commands on your computer could spend through our HTTP API, which has no such limit.
+
+### Account settings
+
+Set your account's limit through the API:
+
+```bash
+curl -X PUT https://hub.oxen.ai/api/mcp/settings \
+  -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"spend_limit_usd": 25}'
+```
+
+You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](#choose-a-project). The change applies right away.
+
+Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
+
+## Limits on video work
+
+Trimming, joining, and other video edits stop after 90 seconds, and nothing is saved.
+
+Your agents can run two at a time. A third waits up to 20 seconds, and then it's refused. Generating video doesn't count. This limit is temporary.

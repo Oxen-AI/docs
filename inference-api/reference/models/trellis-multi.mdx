@@ -1,0 +1,212 @@
+---
+title: "TRELLIS (Multi-image)"
+description: "Several views to one 3D mesh"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try TRELLIS (Multi-image) in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=trellis-multi">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `trellis-multi`
+
+TRELLIS (Multi-image) uses Microsoft's open-weight TRELLIS model to build one textured 3D mesh from up to eight views of the same object.
+
+Views from several angles show the model sides that a single image hides. Two ways of combining the views are available, along with controls for mesh simplification and textures up to 2048 pixels. It suits product shots and objects you can photograph from all around.
+
+| Metric | Value         |
+|--------|---------------|
+| Output | GLB mesh      |
+| Inputs | 1 to 8 images |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=trellis-multi) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "trellis-multi",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ]
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "trellis-multi",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ]
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "trellis-multi",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "trellis-multi",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "trellis-multi",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false,
+      "top_p": 1.0
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "trellis-multi",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false,
+            "top_p": 1.0
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/trellis-multi
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `input_images` | `array<string>` | &mdash; | Images of the same object from different angles. |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
+| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. |
+| `ss_guidance_strength` | `number` | `7.5` | How closely the overall shape follows the image. Range: 0 – 10. |
+| `ss_sampling_steps` | `integer` | `12` | Steps for the overall shape. More is slower. Range: 1 – 50. |
+| `slat_guidance_strength` | `number` | `3` | How closely the details follow the image. Range: 0 – 10. |
+| `slat_sampling_steps` | `integer` | `12` | Steps for the details. More is slower. Range: 1 – 50. |
+| `mesh_simplify` | `number` | `0.95` | How much to simplify the mesh. Range: 0.9 – 0.98. |
+| `texture_size` | `integer` | `1024` | Texture detail. One of: 512, 1024, 2048. |
+| `multiimage_algo` | `string` | `"stochastic"` | How the images are combined. One of: stochastic, multidiffusion. |

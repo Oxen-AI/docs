@@ -1,0 +1,233 @@
+---
+title: "TRELLIS.2"
+description: "Image to textured 3D mesh"
+---
+
+<CardGroup cols={1}>
+  <Card title="Try TRELLIS.2 in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=trellis-2">
+    Run this model interactively, tune parameters, and compare outputs.
+  </Card>
+</CardGroup>
+
+**Model ID:** `trellis-2`
+
+TRELLIS.2 is Microsoft's open-weight model for turning a single image into a textured 3D mesh.
+
+It generates at 512, 1024, or 1536 resolution, with textures up to 4096 pixels. You can set the size of the final mesh and rebuild its topology for cleaner triangles, which helps with animation, 3D printing, and web or mobile scenes.
+
+| Metric          | Value     |
+|-----------------|-----------|
+| Output          | GLB mesh  |
+| Inputs          | One image |
+| Parameter Count | 4B        |
+
+## Example request
+
+<Tip>
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=trellis-2) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+</Tip>
+
+<Tabs>
+  <Tab title="Minimal">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "trellis-2",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ]
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "trellis-2",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ]
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="Basic parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "trellis-2",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "trellis-2",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+  <Tab title="All parameters">
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -X POST https://hub.oxen.ai/api/ai/chat/completions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $OXEN_API_KEY" \
+      -d '{
+      "model": "trellis-2",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello, what can you do?"
+        }
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "stream": false,
+      "top_p": 1.0
+    }'
+    ```
+
+    ```python Python
+    import os
+    import requests
+
+    response = requests.post(
+        "https://hub.oxen.ai/api/ai/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        },
+        json={
+            "model": "trellis-2",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Hello, what can you do?"
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1024,
+            "stream": false,
+            "top_p": 1.0
+        },
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+    </CodeGroup>
+
+  </Tab>
+</Tabs>
+
+## Fetch model details
+
+The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/trellis-2
+```
+
+## Request parameters
+
+### Required parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `input_image` | `string` | &mdash; | Image of the object to turn into 3D. Format: uri. |
+
+### Optional parameters
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. |
+| `resolution` | `integer` | `1024` | Output detail. Higher is slower. One of: 512, 1024, 1536. |
+| `ss_guidance_strength` | `number` | `7.5` | How closely the overall shape follows the image. Range: 0 – 10. |
+| `ss_guidance_rescale` | `number` | `0.7` | Reduces artifacts in the overall shape. Range: 0 – 1. |
+| `ss_guidance_interval_start` | `number` | `0.6` | When guidance starts for the overall shape. Range: 0 – 1. |
+| `ss_guidance_interval_end` | `number` | `1` | When guidance ends for the overall shape. Range: 0 – 1. |
+| `ss_sampling_steps` | `integer` | `12` | Steps for the overall shape. More is slower. Range: 1 – 50. |
+| `ss_rescale_t` | `number` | `5` | Sharpness of the overall shape. Range: 1 – 6. |
+| `shape_slat_guidance_strength` | `number` | `7.5` | How closely the shape detail follows the image. Range: 0 – 10. |
+| `shape_slat_guidance_rescale` | `number` | `0.5` | Reduces artifacts in the shape detail. Range: 0 – 1. |
+| `shape_slat_guidance_interval_start` | `number` | `0.6` | When guidance starts for the shape detail. Range: 0 – 1. |
+| `shape_slat_guidance_interval_end` | `number` | `1` | When guidance ends for the shape detail. Range: 0 – 1. |
+| `shape_slat_sampling_steps` | `integer` | `12` | Steps for the shape detail. More is slower. Range: 1 – 50. |
+| `shape_slat_rescale_t` | `number` | `3` | Sharpness of the shape detail. Range: 1 – 6. |
+| `tex_slat_guidance_strength` | `number` | `1` | How closely the texture follows the image. Range: 0 – 10. |
+| `tex_slat_guidance_rescale` | `number` | `0` | Reduces artifacts in the texture. Range: 0 – 1. |
+| `tex_slat_guidance_interval_start` | `number` | `0.6` | When guidance starts for the texture. Range: 0 – 1. |
+| `tex_slat_guidance_interval_end` | `number` | `0.9` | When guidance ends for the texture. Range: 0 – 1. |
+| `tex_slat_sampling_steps` | `integer` | `12` | Steps for the texture. More is slower. Range: 1 – 50. |
+| `tex_slat_rescale_t` | `number` | `3` | Sharpness of the texture. Range: 1 – 6. |
+| `decimation_target` | `integer` | `500000` | Number of vertices in the final mesh. Range: 5000 – 2000000. |
+| `texture_size` | `integer` | `2048` | Texture detail. One of: 1024, 2048, 4096. |
+| `remesh` | `boolean` | `true` | Rebuild the mesh for cleaner faces. Slower. |
+| `remesh_band` | `number` | `1` | How much remeshing may smooth the surface. Range: 0 – 4. |
+| `remesh_project` | `number` | `0` | How closely the rebuilt mesh keeps the original detail. Range: 0 – 1. |
+| `uv_unwrap_angle_threshold_deg` | `number` | `90` | Higher makes fewer, larger texture islands. Range: 0 – 180. |
+| `uv_unwrap_refine_iterations` | `integer` | `0` | More passes make cleaner texture islands. Range: 0 – 10. |
+| `uv_unwrap_global_iterations` | `integer` | `1` | More passes make more even texture islands. Range: 1 – 10. |
+| `uv_unwrap_smooth_strength` | `number` | `1` | Smooths texture seams. Range: 0 – 10. |
