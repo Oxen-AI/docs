@@ -54,16 +54,19 @@ The prompts can be that short because the rest is in `CLAUDE.md`. Codex and Curs
 
 ## Run it unattended
 
-In Claude Code, `-p` runs one prompt and exits, so you can run the same job from a script or in CI:
+In Claude Code, `-p` runs one prompt and exits, so you can run the same job from a script:
 
 ```bash wrap
-claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
 claude -p "Do the ones in specs/empty-states.md. The rest of the set is in illustrations." --allowedTools "mcp__oxen" < /dev/null
 ```
 
-Skip the first line if you've already connected Claude Code to Oxen on that machine.
-
 `--allowedTools "mcp__oxen"` lets it use every Oxen tool without asking, including the ones that spend credits. [Set a spending cap](/getting-started/mcp-tools-and-settings#limit-spending) first.
+
+In CI, connect Claude Code to Oxen before you run it:
+
+```bash wrap
+claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
+```
 
 ## Cut a video from a file
 
