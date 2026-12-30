@@ -22,7 +22,7 @@ description: "What each tool does, how changes are saved, choosing a project, an
 | `estimate_cost` | Prices generations, and checks them against your spending limit |
 | `generate` | Starts a render. **Costs credits.** |
 | `await_renders` | Waits for renders and saves the finished files |
-| `analyze_media` | Has a vision model answer a question about images, video, or audio. **Costs credits.** |
+| `analyze_media` | Has a vision model answer a question about images, video, or audio. Your agent can't see its own images without it. **Costs credits.** |
 | `analyze_document` | Has a model read whole documents, such as a pitch deck or a script, and answer a question about them. **Costs credits.** |
 | `probe_media` | Reads a media file's size, length, and format |
 | `extract_frames` | Saves stills from a video |
@@ -36,11 +36,17 @@ Everything else is free.
 
 Models billed by running time, such as custom deployments, can't be used over MCP.
 
+## Use your own pictures
+
+Your agent can use any image, video, or audio file in its project. It can't use a picture you attach to the chat, or a web address. Upload the file first, with the **Upload files** button in the folders panel of the [Workbench](https://www.oxen.ai/ai/workbench), and then ask for it by name. You can also right click the file, choose **Copy path**, and give your agent that path.
+
+An agent that runs on your computer, such as Claude Code, can upload files for you if you give it our [upload instructions](/examples/data/versioning#add-files).
+
 ## How changes are saved
 
 Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers. Each change is its own commit, with a message that starts with `Agent (MCP):`.
 
-A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
+If you don't say where to save a render, it goes at the top level of your project, named by the project's naming template. It's committed when the agent collects it with `await_renders`. Video takes minutes, so if your agent stops early, ask it to check on the render. If it never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
 
 If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. Deleting a file, copying over it, and media edits don't check yet. The older version stays in the project's history.
 
