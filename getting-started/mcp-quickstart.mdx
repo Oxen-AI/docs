@@ -17,7 +17,7 @@ setx OXEN_API_KEY "YOUR_API_KEY"
 ```
 </CodeGroup>
 
-On macOS and Linux, add that line to your shell profile to keep it set.
+On macOS and Linux, add that line to your shell profile to keep it set. On Windows, open a new terminal to use it.
 
 ## 2. Connect to Oxen MCP
 
@@ -60,6 +60,8 @@ Add this to `~/.cursor/mcp.json`.
   }
 }
 ```
+
+Cursor's Agents Window has a bug on macOS and Linux. It ignores keys saved under a name that ends in `_KEY`. Until Cursor 3.37 comes out, save your key as `OXEN_AUTH` and use `${env:OXEN_AUTH}` above.
 
 </Tab>
 <Tab title="Other apps">
