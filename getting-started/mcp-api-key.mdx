@@ -1,0 +1,84 @@
+---
+title: 'Connect with an API Key'
+description: "Connect Cursor, scripts, CI, and other apps that can't sign in to Oxen."
+---
+
+## 1. Save your API key
+
+Copy your personal API key from your [account settings](https://oxen.ai/settings/profile), and put it in an environment variable:
+
+<CodeGroup>
+```bash macOS and Linux
+export OXEN_API_KEY="YOUR_API_KEY"
+```
+
+```powershell Windows
+setx OXEN_API_KEY "YOUR_API_KEY"
+```
+</CodeGroup>
+
+On macOS and Linux, add that line to your shell profile to keep it set. On Windows, open a new terminal to use it.
+
+## 2. Connect to Oxen MCP
+
+<Tabs>
+<Tab title="Claude Code">
+
+Keep the single quotes. They leave your key out of Claude Code's settings.
+
+```bash wrap
+claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp --header 'Authorization: Bearer ${OXEN_API_KEY}'
+```
+
+</Tab>
+<Tab title="Codex">
+
+```bash wrap
+codex mcp add oxen --url https://hub.oxen.ai/mcp --bearer-token-env-var OXEN_API_KEY
+```
+
+Some calls take up to 2 minutes, and Codex gives up after 1 by default. Add `tool_timeout_sec = 120` under `[mcp_servers.oxen]` in `~/.codex/config.toml`.
+
+</Tab>
+<Tab title="Cursor (now Grok Build)">
+
+Some versions of Cursor ignore a variable whose name ends in `_KEY`, so save your key under a second name:
+
+<CodeGroup>
+```bash macOS and Linux
+export OXEN_AUTH="$OXEN_API_KEY"
+```
+
+```powershell Windows
+setx OXEN_AUTH "YOUR_API_KEY"
+```
+</CodeGroup>
+
+On macOS and Linux, put that line after the first one in your shell profile. Then restart Cursor, and add this to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "oxen": {
+      "url": "https://hub.oxen.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:OXEN_AUTH}"
+      }
+    }
+  }
+}
+```
+
+</Tab>
+<Tab title="Other apps">
+
+Any app that supports remote MCP servers with a custom header can connect:
+
+| | |
+|---|---|
+| URL | `https://hub.oxen.ai/mcp` |
+| Transport | Streamable HTTP |
+| Header | `Authorization: Bearer YOUR_API_KEY` |
+
+</Tab>
+</Tabs>
