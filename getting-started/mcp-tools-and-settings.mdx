@@ -42,7 +42,7 @@ Every file your agent writes, edits, moves, or deletes is committed to your proj
 
 A render is committed when the agent collects it with `await_renders`. If the agent never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
 
-If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. After 30 minutes without a call, Oxen forgets what the agent read, so have it read the file again after a break. For now, deleting a file, copying over it, and media edits don't check. `write_file` also can't tell when the change came from another of your own agents. The older version stays in the project's history either way.
+If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. For now, deleting a file, copying over it, and media edits don't check. `write_file` also can't tell when the change came from another of your own agents. The older version stays in the project's history either way.
 
 ## Choose a project
 
