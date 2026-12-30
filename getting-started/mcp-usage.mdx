@@ -5,19 +5,20 @@ description: "Give your agent a spec, the work you already have, and your rules,
 
 ## Make what's missing from a set
 
-Say your app has a few illustrations for its empty screens, and you need three more that match. List them in a file in your repo:
+Say your app has a few illustrations for its empty screens, and you need three more that match. Write down what's missing in a file in your repo:
 
-```csv specs/empty-states.csv
-name,shows
-no-results,a magnifying glass over a blank sheet of paper
-no-messages,an open mailbox with nothing in it
-offline,a cloud with an unplugged cable hanging from it
+```md specs/empty-states.md
+# Empty screens we still need
+
+- **no-results.png**: a search found nothing. Show a magnifying glass over a blank sheet of paper.
+- **no-messages.png**: the inbox is empty. Show an open mailbox with nothing in it.
+- **offline.png**: the connection dropped. Show a cloud with an unplugged cable hanging from it.
 ```
 
-Then tell your agent where the list and the finished ones are:
+Then tell your agent where that file and the finished ones are:
 
 ```text wrap
-Do the ones in specs/empty-states.csv. The rest of the set is in illustrations.
+Do the ones in specs/empty-states.md. The rest of the set is in illustrations.
 ```
 
 <Columns cols={2}>
@@ -29,12 +30,12 @@ Do the ones in specs/empty-states.csv. The rest of the set is in illustrations.
   </Frame>
 </Columns>
 
-We ran this in Claude Code, and the new ones cost less than 10 cents. It checked each one against the list and laid them out on one sheet.
+We ran this in Claude Code, and the new ones cost less than 10 cents. It checked each one against the spec and laid them out on one sheet.
 
-When the list changes, say which one to redo:
+When the spec changes, say which one to redo:
 
 ```text wrap
-I changed no-results in specs/empty-states.csv. Redo that one over the old file.
+I changed no-results in specs/empty-states.md. Redo that one over the old file.
 ```
 
 ## Put your rules in the repo
@@ -56,7 +57,7 @@ The prompts can be that short because the rest is in `CLAUDE.md`. Codex and Curs
 In Claude Code, `-p` runs one prompt and exits, so the same job works in a script or in CI:
 
 ```bash wrap
-claude -p "Do the ones in specs/empty-states.csv. The rest of the set is in illustrations." --allowedTools "mcp__oxen" < /dev/null
+claude -p "Do the ones in specs/empty-states.md. The rest of the set is in illustrations." --allowedTools "mcp__oxen" < /dev/null
 ```
 
 `--allowedTools "mcp__oxen"` lets it use every Oxen tool without asking, including the ones that spend credits. [Set a spending cap](/getting-started/mcp-tools-and-settings#limit-spending) first.
