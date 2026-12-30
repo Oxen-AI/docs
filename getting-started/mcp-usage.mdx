@@ -1,0 +1,80 @@
+---
+title: 'Usage Examples'
+description: "Give your agent a spec, the work you already have, and your rules, and let it do the whole job."
+---
+
+## Make what's missing from a set
+
+Say your app has a few illustrations for its empty screens, and you need three more that match. List them in a file in your repo:
+
+```csv specs/empty-states.csv
+name,shows
+no-results,a magnifying glass over a blank sheet of paper
+no-messages,an open mailbox with nothing in it
+offline,a cloud with an unplugged cable hanging from it
+```
+
+Then tell your agent where the list and the finished ones are:
+
+```text wrap
+Do the ones in specs/empty-states.csv. The rest of the set is in illustrations.
+```
+
+<img alt="Three existing illustrations beside three new ones in the same style" className="rounded-xl" src="/images/mcp/empty-states.png" />
+
+We ran this in Claude Code. The three on the left were already in the project, and it made the three on the right for less than 10 cents. It used the old ones as references, checked each new one against the list, and laid them out on one sheet.
+
+When the list changes, say which one to redo:
+
+```text wrap
+I changed no-results in specs/empty-states.csv. Redo that one over the old file.
+```
+
+## Put your rules in the repo
+
+The prompts can be that short because the rest is in `CLAUDE.md`. Codex and Cursor read `AGENTS.md`.
+
+```md CLAUDE.md
+## Images and video
+
+- They live in our Oxen project. Use the `oxen` MCP server for them.
+- Look at what's already in the folder before making anything new, and match it.
+- Save new files beside the old ones, named the same way.
+- Check every result against the spec with `analyze_media`, and redo the ones that miss.
+- Finish with a contact sheet of everything you made, and what it cost.
+```
+
+## Run it unattended
+
+In Claude Code, `-p` runs one prompt and exits, so the same job works in a script or in CI:
+
+```bash wrap
+claude -p "Do the ones in specs/empty-states.csv. The rest of the set is in illustrations." --allowedTools "mcp__oxen" < /dev/null
+```
+
+`--allowedTools "mcp__oxen"` lets it use every Oxen tool without asking, including the ones that spend credits. [Set a spending cap](/getting-started/mcp-tools-and-settings#limit-spending) first.
+
+## Cut a video from a file
+
+Ask for a first cut, and have your agent save the timeline:
+
+```text wrap
+Cut an 8 second vertical teaser from the clips in shots, and save the timeline as cuts/teaser.json so I can edit it.
+```
+
+A timeline is a JSON file in your Oxen project. To change the cut, edit the file and ask your agent to render it again.
+
+```json cuts/teaser.json
+{
+  "aspect": "9:16",
+  "clips": [
+    { "path": "shots/open.mp4", "in": 1.5, "out": 5 },
+    { "path": "shots/demo.mp4", "transition": { "type": "fade", "duration": 0.5 } },
+    { "path": "brand/end-card.png", "duration": 2, "transition": { "type": "fade", "duration": 0.5 } }
+  ],
+  "audio": [{ "path": "music/theme.mp3", "volume": 0.6, "fade_out": 2, "duck": true }],
+  "captions": { "path": "cuts/teaser.srt" }
+}
+```
+
+A clip can be a video or a picture. `duck` lowers the music while a clip has sound of its own. Cutting and rendering are free.
