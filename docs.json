@@ -52,7 +52,8 @@
                   "examples/fine-tuning/image_editing",
                   "examples/fine-tuning/video_generation"
                 ]
-              }
+              },
+              "getting-started/mcp"
             ]
           },
           {
@@ -200,6 +201,22 @@
                 ]
               },
               "fine-tuning-api/parameters"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "MCP",
+        "groups": [
+          {
+            "group": "MCP",
+            "pages": [
+              "getting-started/mcp-overview",
+              "getting-started/mcp-quickstart",
+              "getting-started/mcp-usage",
+              "getting-started/mcp-tools-and-settings",
+              "getting-started/mcp-troubleshooting",
+              "getting-started/mcp-for-developers"
             ]
           }
         ]
