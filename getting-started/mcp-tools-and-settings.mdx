@@ -1,32 +1,30 @@
 ---
 title: 'Tools and Settings'
-description: "What each tool does, how changes are saved, choosing a project, and the limits on spending and editing."
+description: "What each tool does, how changes are saved, choosing a project, and the limits on spending and video work."
 ---
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `list_projects` | Lists your projects and your teams', with your access to each, and names the one your agent is working in |
+| `list_projects` | Lists your projects and your teams', with your access to each |
 | `get_credits` | Shows your credits and each of your teams' |
-| `list_dir` | Lists a folder, with when each file last changed. It can put the newest first. |
+| `list_dir` | Lists a folder |
 | `glob` | Finds files by path pattern, such as `shots/**/*.png` |
 | `find_files` | Finds files by subject, from their names and the prompts that made them |
-| `read_file` | Reads text, and the text of PDF, Word, and PowerPoint files. It shows your agent an image, or up to nine frames of a video. |
-| `show_files` | Shows you images, video, and audio in the chat. Apps that can't show them get links. |
-| `list_commits` | Lists the project's commits, and what each one changed |
-| `write_file` | Creates or replaces a text file |
-| `copy_file` | Copies a file, or brings back a file or folder from an earlier commit |
+| `read_file` | Reads text files, the text of PDF, Word, and PowerPoint files, and images |
+| `show_files` | Shows you images, video, and audio in the chat. Apps that can't show them give you links. |
+| `write_file` | Creates or overwrites a text file |
+| `copy_file` | Copies a file |
 | `move_file` | Moves or renames files and folders |
 | `delete_file` | Deletes a file |
-| `import_files` | Saves files you attach in ChatGPT, and pictures it makes, to your project. Only ChatGPT can use it. |
-| `get_upload_command` | Gives your agent commands that send files from your computer |
+| `import_files` | Saves images, video, and audio from a ChatGPT conversation, both ones you attach and ones it makes. Only ChatGPT can use it. |
 | `list_models` | Lists image, video, audio, and 3D models with their prices |
 | `get_model_schema` | Gets a model's parameters |
 | `estimate_cost` | Prices generations, and checks them against your spending limit |
 | `generate` | Starts a render. **Costs credits.** |
 | `await_renders` | Waits for renders and says where each was saved |
-| `analyze_media` | Has a model watch video, listen to audio, or look at images, and answer a question about them. It transcribes long audio 20 minutes at a time. **Costs credits.** |
+| `analyze_media` | Has a model watch video, listen to audio, or look at images, and answer a question about them. **Costs credits.** |
 | `analyze_document` | Has a model read whole documents, such as a pitch deck or a script, and answer a question about them. **Costs credits.** |
 | `probe_media` | Reads a media file's size, length, and format |
 | `extract_frames` | Saves stills from a video |
@@ -42,13 +40,12 @@ Models billed by running time, such as custom deployments, can't be used over MC
 
 ## Use your own pictures
 
-Your agent can use any image, video, or audio file in its project. It can't use a web address. To add a file:
+Your agent can use any image, video, or audio file in its project, including ones you just made on our website. It can't use a web address. To add a file:
 
-- **ChatGPT**: attach it to the chat, and ask ChatGPT to save it to Oxen. One call takes up to 10 files, 100 MB in all.
-- **Claude Code and Codex**: name a file on your computer. Each can be up to 500 MB. Codex may ask you to allow network access to `hub.oxen.ai`.
+- **ChatGPT**: attach it to the chat, and ask ChatGPT to save it to Oxen. One call takes up to 10 files of 100 MB each. They go in `uploads/` unless you name another folder.
 - **Claude and other apps**: they can't save what you attach to the chat. Use the **Upload files** button in the folders panel of the [Workbench](https://www.oxen.ai/ai/workbench), and then ask for the file by name. You can also right click it, choose **Copy path**, and give your agent that path.
 
-Files from ChatGPT or your computer go in `uploads/` unless you or the project's guidelines name another place. If the project is public, your agent asks you first, because anyone can open what's in it, even from the history after it's deleted.
+An agent that runs on your computer, such as Claude Code, can upload files for you if you give it our [upload instructions](/examples/data/versioning#add-files).
 
 ## How changes are saved
 
@@ -58,29 +55,17 @@ If you don't say where to save a render, it goes at the top level of your projec
 
 After most saves, your agent gets a link that opens the file or its folder on Oxen. Ask for it if you don't see one.
 
-### Replacing files
-
-Your agent has to have seen the latest version of a file to replace or delete it. If someone changed the file since, nothing happens and the agent looks again. An edit that isn't given a name never replaces a file.
-
-### Earlier versions
-
-Files that were replaced or deleted stay in the project's history. Your agent can look through it and bring a file or folder back:
-
-```text wrap
-The red poster is gone. Find it and put it back.
-```
+If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. Deleting a file, copying over it, and media edits don't check yet. The older version stays in the project's history.
 
 ## Choose a project
 
-Your agent works in your Workbench playground until you choose another project. You can put one at the end of the address:
+Your agent works in your Workbench playground unless you put a project at the end of the address:
 
 ```
 https://hub.oxen.ai/mcp?project=ox/short-film
 ```
 
 That's the project at `https://www.oxen.ai/ox/short-film`. You need write access to it, even to read files.
-
-You can also change your default project on the [Connect an agent](https://www.oxen.ai/settings/connect-agent) page. It's used by every connection whose address doesn't name one. If you change it while a chat is open, the agent stops and asks which project you want.
 
 Generations in a team's project use the team's credits. In any other project they use yours, even if someone else owns it.
 
@@ -117,8 +102,8 @@ You can set a default project the same way, with `"default_project": "YOUR_NAMES
 
 Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
 
-## Limits on editing
+## Limits on video work
 
 Trimming, joining, and other video edits stop after 90 seconds, and nothing is saved.
 
-Your agents can run two at a time. A third waits up to 20 seconds, and then it's refused. Editing an image over 25 megapixels counts as one of the two, and so does looking at a video with `read_file`. Generating video doesn't count. This limit is temporary.
+Your agents can run two at a time. A third waits up to 20 seconds, and then it's refused. Generating video doesn't count. This limit is temporary.

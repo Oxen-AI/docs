@@ -5,12 +5,6 @@ description: "Use the Oxen MCP server in an agent you write, with Python, the Cl
 
 Any MCP client that supports Streamable HTTP and custom headers can connect. The address is `https://hub.oxen.ai/mcp`, and your personal API key goes in the `Authorization` header. The examples here read it from `OXEN_API_KEY`.
 
-## Choosing a project
-
-Put the project at the end of the address, as in `https://hub.oxen.ai/mcp?project=ox/short-film`.
-
-Without it, calls go to your default project. Then send `project` with every call except `list_projects` and `get_credits`, because one that saves files or spends credits is refused if it names no project. Its value is the `current_project` that `list_projects` returns.
-
 ## Making images and video
 
 Agents usually work out the order of calls from the tool descriptions. To make an image or video:
@@ -20,11 +14,7 @@ Agents usually work out the order of calls from the tool descriptions. To make a
 3. `generate` with `model` and `params`. Media inputs in `params` are paths of files in the project. Add an `output_path`, such as `images/ox.png`, to choose where the file goes. Without one, it goes at the top level of the project, named by the project's naming template. It returns a `render_id` right away, and the file is saved when the render finishes.
 4. `await_renders` with that id in a list, as in `{"render_ids": ["RENDER_ID"]}`. It waits up to 50 seconds. Call it again until it reports the path where the file was saved, or that the render failed.
 
-Send a unique `idempotency_key`, such as a UUID, with each `generate` call. If the request times out, a retry with the same key and arguments returns the first render, and you don't pay for another. The same key with different arguments is refused. A key works for 30 minutes after your last call in the project.
-
-## Replacing files
-
-Replacing or deleting a file takes its `version`. `read_file` gives one after the file's text, which you send with `write_file`. To delete a file, copy over it, or save an edit in its place, a version from `list_dir` works too. A call without one is refused, and so is one for a file that has changed since.
+Send a unique `idempotency_key`, such as a UUID, with each `generate` call. If the request times out, a retry with the same key and arguments returns the first render, and you don't pay for another. That's also how you get back a `render_id` you lost. The same key with different arguments is refused. A key works in the same project until 30 minutes after your last call there.
 
 ## Python
 
@@ -61,7 +51,7 @@ async def main():
 asyncio.run(main())
 ```
 
-When a tool fails, the result has `is_error` set and its text says what went wrong. Pass that text back to your model so it can correct the call. Do the same with the message of an `MCPError`, which the client can raise when the arguments don't fit the tool. `read_file` returns an image or a video's frames as an image block after the text, for models that can see. Each tool also has a `readOnlyHint` annotation (`tool.annotations.read_only_hint` in Python), which you can use to decide which calls need a person's approval.
+When a tool fails, the result has `is_error` set and its text says what went wrong. Pass that text back to your model so it can correct the call. Do the same with the message of an `MCPError`, which the client raises when the arguments don't fit the tool. `read_file` returns an image as an image block after the text, for models that can see. Each tool also has a `readOnlyHint` annotation (`tool.annotations.read_only_hint` in Python), which you can use to decide which calls need a person's approval.
 
 ## Claude API
 
@@ -110,7 +100,7 @@ print(response.content)
 
 ## Raw HTTP
 
-The server supports MCP's stateless `2026-07-28` revision, so one request is enough to call a tool. It also supports the earlier revisions. There are no sessions on any of them, so the server returns no session ID and answers each request by itself.
+The server supports MCP's stateless `2026-07-28` revision, so one request is enough to call a tool. It also supports the earlier session-based revisions, which start with `initialize`.
 
 ```bash
 curl https://hub.oxen.ai/mcp \
@@ -136,8 +126,4 @@ curl https://hub.oxen.ai/mcp \
   }'
 ```
 
-The response is either JSON or a server-sent event with the JSON on its `data:` line, so handle both.
-
-A call can take up to 2 minutes. To stop one, close its request, since `notifications/cancelled` does nothing. A save that has started still finishes, and so does a call to `analyze_media` or `analyze_document`, which is charged.
-
-`write_file` takes text up to 5 MB. Send anything else with `get_upload_command`, which returns a `curl` command for each file, up to 500 MB each.
+The response is either JSON or a server-sent event with the JSON on its `data:` line, so handle both. A message can be up to 8 MB. A larger one gets a `413`.
