@@ -18,7 +18,7 @@ description: "What each tool does, how changes are saved, choosing a project, an
 | `copy_file` | Copies a file |
 | `move_file` | Moves or renames files and folders |
 | `delete_file` | Deletes a file |
-| `import_files` | Saves images, video, and audio from a ChatGPT conversation, both ones you attach and ones it makes. Only ChatGPT can use it. |
+| `import_files` | Saves images, video, and audio from a ChatGPT conversation, both ones you attach and ones it makes. |
 | `list_models` | Lists image, video, audio, and 3D models with their prices |
 | `get_model_schema` | Gets a model's parameters |
 | `estimate_cost` | Prices generations, and checks them against your spending limit |
@@ -53,7 +53,7 @@ Every file your agent writes, edits, moves, or deletes is committed to your proj
 
 If you don't say where to save a render, it goes at the top level of your project, named by the project's naming template. It's committed as soon as it finishes, even if your agent has stopped by then.
 
-After most saves, your agent gets a link that opens the file or its folder on Oxen. Ask for it if you don't see one.
+After most saves, your agent gets a link that opens the file or its folder on Oxen.
 
 If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. Deleting a file, copying over it, and media edits don't check yet. The older version stays in the project's history.
 
