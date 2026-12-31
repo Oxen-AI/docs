@@ -19,7 +19,7 @@ If it shows your settings, the key works. In PowerShell, use `curl.exe` and `$en
 | `401` `Send an Oxen API key, or an OAuth access token for this server, as a bearer token.`, or in Codex, `The oxen MCP server is not logged in.` | Sign in again. If you connected with a key, it's missing, wrong, or revoked, or it's a [team key](/getting-started/team-api-keys), which doesn't work here. |
 | `404` `Session not found` | The session expired after 30 minutes without use. Reconnect the client. |
 | `There's no project ... you can open.` | `project` has to be `namespace/name`, for a project your account can open. |
-| `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another on the [Connect an agent](https://www.oxen.ai/settings/connect-agent) page, or go back to your playground there. |
+| `Your default MCP project no longer exists.` or `You can no longer use your default MCP project.` | Choose another, or send `"default_project": null` to go back to your playground. Both are done [through the API](/getting-started/mcp-tools-and-settings#account-settings). |
 | `Name a file in the repository, not a URL.` | The agent used a web address. [Add the file to the project](/getting-started/mcp-tools-and-settings#use-your-own-pictures) first. |
 | `... is left of the ... you can spend over MCP in 24 hours` | You've reached your [spending limit](/getting-started/mcp-tools-and-settings#limit-spending). Raise it, or wait for earlier spending to pass out of the 24 hours. If the message names `spend_cap`, change it in the address you gave your app. |
 | `Couldn't confirm whether this call was saved` | Look for the change in your project before you ask the agent to repeat it. |
