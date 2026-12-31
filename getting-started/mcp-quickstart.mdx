@@ -8,6 +8,8 @@ description: "Connect ChatGPT, Claude, Claude Code, or Codex to Oxen in two step
 <Tabs>
 <Tab title="ChatGPT">
 
+ChatGPT offers custom servers on Business, Enterprise, and Edu plans, where an admin may have to add it for you.
+
 1. On the web, open [Plugins](https://chatgpt.com/plugins), choose **Add**, then **Add custom MCP server**.
 2. Name it Oxen, leave **Authentication** on OAuth, and use this address:
 
@@ -18,10 +20,10 @@ https://hub.oxen.ai/mcp
 3. Check the box, choose **Create as a plugin**, and install it. Sign in to Oxen and approve it.
 4. In a new chat, type `@` and pick Oxen.
 
-ChatGPT offers custom servers on Business, Enterprise, and Edu plans, where an admin may have to add it for you.
-
 </Tab>
 <Tab title="Claude">
+
+On a Team or Enterprise plan, an owner adds it first in **Organization settings**, under **Connectors**, and then each member connects.
 
 1. Open [your connectors](https://claude.ai/customize/connectors), choose **Add**, then **Add custom connector**.
 2. Pick OAuth as the sign-in method, and use this address:
@@ -30,9 +32,7 @@ ChatGPT offers custom servers on Business, Enterprise, and Edu plans, where an a
 https://hub.oxen.ai/mcp
 ```
 
-3. Choose **Connect**. Sign in to Oxen and approve it.
-
-On a Team or Enterprise plan, an owner adds it first in **Organization settings**, under **Connectors**, and then each member connects.
+3. Choose **Continue**, then **Add**. Then choose **Connect**, sign in to Oxen, and approve it.
 
 </Tab>
 <Tab title="Claude Code">
@@ -42,16 +42,12 @@ claude mcp add --transport http --scope user oxen https://hub.oxen.ai/mcp
 claude mcp login oxen
 ```
 
-The second command opens your browser to sign in.
-
 </Tab>
 <Tab title="Codex">
 
 ```bash
 codex mcp add oxen --url https://hub.oxen.ai/mcp
 ```
-
-Your browser opens to sign in.
 
 Some calls take up to 2 minutes, and Codex gives up after 1 by default. Add `tool_timeout_sec = 120` under `[mcp_servers.oxen]` in `~/.codex/config.toml`.
 
