@@ -637,4 +637,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `resolution` | `string` | `"2k"` | Resolution One of: 1k, 2k. |
 | `thinking_level` | `string` | `"fast"` | High plans complex, multi-step edits more carefully but runs slower and costs more. One of: fast, high. |
 | `regional_edit` | `boolean` | `false` | Change only the area the prompt names and keep the rest of the reference image exact. Needs a reference image. Experimental: slower, and can be lower quality than a regular edit. |
-| `seed` | `integer` | &mdash; | Random seed for reproducible generation. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

@@ -203,7 +203,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `mode` | `string` | `"full"` | Preview for shape only, full for a textured model. One of: preview, full. |
-| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. |
 | `model_type` | `string` | `"standard"` | Mesh generation type. One of: standard. |
 | `topology` | `string` | `"triangle"` | Quads for smooth surfaces, triangles for fine detail. One of: quad, triangle. |
 | `target_polycount` | `integer` | `30000` | Number of polygons in the mesh. Range: 100 – 300000. |
@@ -219,3 +218,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `enable_animation` | `boolean` | `false` | Animate the rigged character. |
 | `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
 | `geometry_resolution` | `string` | &mdash; | Shape detail. One of: standard, 2k, 4k. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

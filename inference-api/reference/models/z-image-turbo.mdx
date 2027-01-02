@@ -426,5 +426,5 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `num_inference_steps` | `integer` | `8` | Number of denoising steps. Recommended range is 28-50, and lower number of steps produce lower quality outputs, faster. Range: 1 – 50. |
-| `seed` | `integer` | &mdash; | Random seed. Set for reproducible generation |
 | `output_format` | `string` | `"webp"` | Format of the output images One of: webp, jpg, png. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

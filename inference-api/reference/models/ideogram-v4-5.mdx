@@ -439,5 +439,5 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `image_size` | `object` | &mdash; | Pixel dimensions sent to fal, looked up from aspect_ratio and resolution in the size table below. |
 | `quality` | `string` | `"medium"` | Image quality tier. Low costs $0.03, medium $0.06, and high $0.22 per image, independent of image size. One of: low, medium, high. |
 | `enable_prompt_expansion` | `boolean` | `true` | Expand the prompt before generating the image. |
-| `seed` | `integer` | &mdash; | Random seed. Omit to choose automatically. |
 | `sync_mode` | `boolean` | `false` | Return image data directly in the response. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

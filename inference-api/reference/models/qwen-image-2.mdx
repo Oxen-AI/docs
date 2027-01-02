@@ -652,5 +652,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `num_images` | `integer` | `1` | Number of images to generate, 1 to 6. Only the first is returned; all are billed. Range: 1 – 6. |
 | `enable_prompt_expansion` | `boolean` | `true` | Let the model rewrite the prompt with more detail before rendering. Turn off for tighter control over the wording. |
 | `negative_prompt` | `string` | &mdash; | What to keep out of the image. Up to 500 characters. |
-| `seed` | `integer` | &mdash; | Seed for reproducible generation, 0 to 2147483647. Results can still vary between runs. |
 | `watermark` | `boolean` | `false` | Add an AI-generated watermark in the bottom-right corner. |
+| `image_size` | `object` | &mdash; | Pixel dimensions sent to Alibaba, looked up from aspect_ratio and resolution in the size table below. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

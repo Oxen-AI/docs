@@ -778,5 +778,5 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `resolution` | `string` | `"1080P"` | Resolution One of: 480P, 720P, 1080P. |
 | `duration` | `integer` | `5` | Duration Range: 2 – 30. |
 | `enable_thinking` | `boolean` | `false` | Enables thinking mode, which lets the model reason about the prompt before generating. Adds processing time. |
-| `seed` | `integer` | &mdash; | Random seed for reproducibility (0-2147483647). |
 | `watermark` | `boolean` | `false` | Adds an 'AI generated' watermark to the bottom-right corner. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

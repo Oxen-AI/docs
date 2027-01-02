@@ -448,4 +448,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `enable_safety_checker` | `boolean` | `true` | If set to true, the safety checker will be enabled. |
 | `prompt_expansion_mode` | `string` | `"balanced"` | How much effort to spend rewriting the prompt before generation. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt. One of: balanced, quality. |
 | `sync_mode` | `boolean` | `false` | Return the generated video as base64 instead of a CDN URL. |
-| `seed` | `integer` | &mdash; | Random seed. A random seed is selected when omitted. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

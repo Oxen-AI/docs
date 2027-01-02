@@ -139,4 +139,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `remove_background_noise` | `boolean` | `false` | Isolate the speech from background noise before converting it. |
 | `stability` | `number` | `0.5` | Lower values give more varied delivery; higher values stay closer to a fixed baseline. Range: 0.0 – 1.0. |
 | `similarity_boost` | `number` | `0.75` | How closely the output follows the target voice. Range: 0.0 – 1.0. |
-| `seed` | `integer` | &mdash; | Optional seed for best-effort deterministic output. Range: 0 – 4294967295. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. Range: -∞ – 4294967295. |

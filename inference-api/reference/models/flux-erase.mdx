@@ -619,5 +619,5 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 |-------|------|---------|-------------|
 | `lock_unmasked` | `boolean` | `true` | Only modify the pixels within the masked region. |
 | `dilate_pixels` | `integer` | `10` | Pixels to expand the mask edge by before removal. Helps cover soft edges and shadows. Range: 0 – 25. |
-| `seed` | `integer` | &mdash; | Seed |
 | `safety_tolerance` | `integer` | `2` | Safety filter strictness, 0 is strictest. One of: 0, 1, 2, 3, 4, 5. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

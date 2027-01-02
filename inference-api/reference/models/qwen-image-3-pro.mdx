@@ -659,5 +659,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `enable_prompt_expansion` | `boolean` | `true` | Let the model rewrite the prompt with more detail before rendering. Turn off for tighter control over the wording. |
 | `enable_thinking` | `boolean` | `true` | Reason about the prompt before rendering. Improves quality on complex layouts and long prompts at the cost of generation time. Requires prompt expansion. |
 | `negative_prompt` | `string` | &mdash; | What to keep out of the image. |
-| `seed` | `integer` | &mdash; | Seed for reproducible generation, 0 to 2147483647. |
 | `watermark` | `boolean` | `false` | Add an AI-generated watermark in the bottom-right corner. |
+| `image_size` | `object` | &mdash; | Pixel dimensions sent to Alibaba, looked up from aspect_ratio and resolution in the size table below. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

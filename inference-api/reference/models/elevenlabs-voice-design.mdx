@@ -136,4 +136,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 |-------|------|---------|-------------|
 | `guidance_scale` | `number` | `5` | How closely the voice follows the description. Higher values follow it more strictly at some cost to audio quality. Range: 0 – 100. |
 | `loudness` | `number` | `0.5` | Volume of the previews, from -1 (quietest) to 1 (loudest). Range: -1 – 1. |
-| `seed` | `integer` | &mdash; | Optional seed. The same seed and inputs give the same voices. Range: 0 – 2147483647. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. Range: -∞ – 2147483647. |
