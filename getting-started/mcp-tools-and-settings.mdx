@@ -12,17 +12,19 @@ description: "What each tool does, how changes are saved, choosing a project, an
 | `list_dir` | Lists a folder |
 | `glob` | Finds files by path pattern, such as `shots/**/*.png` |
 | `find_files` | Finds files by subject, from their names and the prompts that made them |
-| `read_file` | Reads text, and the text of PDF, Word, and PowerPoint files. It doesn't return an image's pixels. |
+| `read_file` | Reads text files, the text of PDF, Word, and PowerPoint files, and images |
+| `show_files` | Shows you images, video, and audio in the chat. Apps that can't show them give you links. |
 | `write_file` | Creates or overwrites a text file |
 | `copy_file` | Copies a file |
 | `move_file` | Moves or renames files and folders |
 | `delete_file` | Deletes a file |
+| `import_files` | Saves images, video, and audio from a ChatGPT conversation, both ones you attach and ones it makes. |
 | `list_models` | Lists image, video, audio, and 3D models with their prices |
 | `get_model_schema` | Gets a model's parameters |
 | `estimate_cost` | Prices generations, and checks them against your spending limit |
 | `generate` | Starts a render. **Costs credits.** |
-| `await_renders` | Waits for renders and saves the finished files |
-| `analyze_media` | Has a vision model answer a question about images, video, or audio. Your agent can't see its own images without it. **Costs credits.** |
+| `await_renders` | Waits for renders and says where each was saved |
+| `analyze_media` | Has a model watch video, listen to audio, or look at images, and answer a question about them. **Costs credits.** |
 | `analyze_document` | Has a model read whole documents, such as a pitch deck or a script, and answer a question about them. **Costs credits.** |
 | `probe_media` | Reads a media file's size, length, and format |
 | `extract_frames` | Saves stills from a video |
@@ -38,7 +40,10 @@ Models billed by running time, such as custom deployments, can't be used over MC
 
 ## Use your own pictures
 
-Your agent can use any image, video, or audio file in its project. It can't use a picture you attach to the chat, or a web address. Upload the file first, with the **Upload files** button in the folders panel of the [Workbench](https://www.oxen.ai/ai/workbench), and then ask for it by name. You can also right click the file, choose **Copy path**, and give your agent that path.
+Your agent can use any image, video, or audio file in its project, including ones you just made on our website. It can't use a web address. To add a file:
+
+- **ChatGPT**: attach it to the chat, and ask ChatGPT to save it to Oxen. One call takes up to 10 files of 100 MB each. They go in `uploads/` unless you name another folder.
+- **Claude and other apps**: they can't save what you attach to the chat. Use the **Upload files** button in the folders panel of the [Workbench](https://www.oxen.ai/ai/workbench), and then ask for the file by name. You can also right click it, choose **Copy path**, and give your agent that path.
 
 An agent that runs on your computer, such as Claude Code, can upload files for you if you give it our [upload instructions](/examples/data/versioning#add-files).
 
@@ -46,7 +51,9 @@ An agent that runs on your computer, such as Claude Code, can upload files for y
 
 Every file your agent writes, edits, moves, or deletes is committed to your project's default branch before the tool answers. Each change is its own commit, with a message that starts with `Agent (MCP):`.
 
-If you don't say where to save a render, it goes at the top level of your project, named by the project's naming template. It's committed when the agent collects it with `await_renders`. Video takes minutes, so if your agent stops early, ask it to check on the render. If it never does, Oxen saves the finished render for you once the agent has gone 30 minutes without a call.
+If you don't say where to save a render, it goes at the top level of your project, named by the project's naming template. It's committed as soon as it finishes, even if your agent has stopped by then.
+
+After most saves, your agent gets a link that opens the file or its folder on Oxen.
 
 If someone else changed a file after your agent last read it, `write_file` refuses to replace it and asks the agent to read it again. Deleting a file, copying over it, and media edits don't check yet. The older version stays in the project's history.
 

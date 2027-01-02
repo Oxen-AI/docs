@@ -11,10 +11,10 @@ Agents usually work out the order of calls from the tool descriptions. To make a
 
 1. `list_models` to pick a model, then `get_model_schema` for its parameters.
 2. `estimate_cost` to check the price.
-3. `generate` with `model` and `params`. Media inputs in `params` are paths of files in the project. Add an `output_path`, such as `images/ox.png`, to choose where the file goes. Without one, it goes at the top level of the project, named by the project's naming template. It returns a `render_id` right away.
+3. `generate` with `model` and `params`. Media inputs in `params` are paths of files in the project. Add an `output_path`, such as `images/ox.png`, to choose where the file goes. Without one, it goes at the top level of the project, named by the project's naming template. It returns a `render_id` right away, and the file is saved when the render finishes.
 4. `await_renders` with that id in a list, as in `{"render_ids": ["RENDER_ID"]}`. It waits up to 50 seconds. Call it again until it reports the path where the file was saved, or that the render failed.
 
-Send a unique `idempotency_key` with each `generate` call. If the request times out, a retry with the same key returns the first render instead of paying for another. A key works until your agent has gone 30 minutes without a call.
+Send a unique `idempotency_key`, such as a UUID, with each `generate` call. If the request times out, a retry with the same key and arguments returns the first render, and you don't pay for another. That's also how you get back a `render_id` you lost. The same key with different arguments is refused. A key works in the same project until 30 minutes after your last call there.
 
 ## Python
 
@@ -51,7 +51,7 @@ async def main():
 asyncio.run(main())
 ```
 
-When a tool fails, the result has `is_error` set and its text says what went wrong. Pass that text back to your model so it can correct the call. Do the same with the message of an `MCPError`, which the client raises when the arguments don't fit the tool. Each tool also has a `readOnlyHint` annotation (`tool.annotations.read_only_hint` in Python), which you can use to decide which calls need a person's approval.
+When a tool fails, the result has `is_error` set and its text says what went wrong. Pass that text back to your model so it can correct the call. Do the same with the message of an `MCPError`, which the client raises when the arguments don't fit the tool. `read_file` returns an image as an image block after the text, for models that can see. Each tool also has a `readOnlyHint` annotation (`tool.annotations.read_only_hint` in Python), which you can use to decide which calls need a person's approval.
 
 ## Claude API
 
