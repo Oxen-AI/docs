@@ -7,8 +7,8 @@ description: "What each tool does, how changes are saved, choosing a project, an
 
 | Tool | What it does |
 |---|---|
-| `list_projects` | Lists your projects and your teams', with your access to each |
-| `get_credits` | Shows your credits and each of your teams' |
+| `list_projects` | Lists the projects in the accounts your agent can use, with your access to each |
+| `get_credits` | Shows the credits in each account your agent can use |
 | `list_dir` | Lists a folder |
 | `glob` | Finds files by path pattern, such as `shots/**/*.png` |
 | `find_files` | Finds files by subject, from their names and the prompts that made them |
@@ -52,7 +52,7 @@ If someone else changed a file after your agent last read it, `write_file` refus
 
 ## Choose a project
 
-Your agent works in your Workbench playground unless you put a project at the end of the address:
+Your agent works in your Workbench playground, or in your team's if you connected only the team. If you connected both, it asks which to use. To have it work somewhere else, set a [default project](#account-settings) or put the project at the end of the address:
 
 ```
 https://hub.oxen.ai/mcp?project=ox/short-film
@@ -64,7 +64,9 @@ Generations in a team's project use the team's credits. In any other project the
 
 ### Work in several projects
 
-Each connection works in one project. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`.
+If you connected more than one account, and the address doesn't name a project, your agent can work in all of them. It can change files and spend credits only in those accounts' private projects and in your default project.
+
+Any other connection works in one project. To work in several, add the server once per project under different names, such as `oxen-ads` and `oxen-film`. They share one set of accounts, so keep the earlier ones picked each time you sign in.
 
 To change a connection's project, change the address you gave your app. In Claude Code, that means removing the server and adding it again.
 
@@ -91,7 +93,7 @@ curl -X PUT https://hub.oxen.ai/api/mcp/settings \
   -d '{"spend_limit_usd": 25}'
 ```
 
-You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents work there unless you gave them [another project's address](#choose-a-project). The change applies right away.
+You can set a default project the same way, with `"default_project": "YOUR_NAMESPACE/YOUR_REPO"`. Your agents start there unless their address names [another project](#choose-a-project), or you left its account out when you connected them. If you connected more than one account, they suggest it and ask. The change applies right away.
 
 Settings you leave out keep their value, and `null` resets one to its default. Send a `GET` to the same URL to see your settings and `used_last_24h_usd`, the amount counted against your limit now.
 
