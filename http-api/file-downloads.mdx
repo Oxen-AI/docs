@@ -1,0 +1,128 @@
+---
+title: "Download Links and Ranges"
+description: "Sign a temporary link to a file, download part of a file, and skip downloads you already have"
+---
+
+[Download File](/http-api/files/download-file) returns a file's contents. This page covers what you
+need when an app serves those files: links that work without your API key, byte ranges, and ETags.
+
+A private repository needs an API key that can read it, sent as `Authorization: Bearer YOUR_API_KEY`.
+Your personal key and a [team key](/getting-started/team-api-keys) both work. A public repository
+needs no key.
+
+## Get a temporary link
+
+```
+GET /api/repos/{namespace}/{repo_name}/file/presigned_url/{resource}
+```
+
+Returns a link that downloads one file with no `Authorization` header, so you can put it in an
+`<img>` or `<video>` tag or hand it to another service. The link lasts **one hour**.
+
+| Parameter | Description |
+| --- | --- |
+| `namespace` | The username or team that owns the repository. |
+| `repo_name` | The repository's name. |
+| `resource` | A branch name or commit ID, then the file's path, such as `main/images/cat.png`. Percent-encode special characters in the path. |
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" \
+  "https://hub.oxen.ai/api/repos/your-username/my-dataset/file/presigned_url/main/images/cat.png"
+```
+
+Output:
+
+```json
+{
+  "url": "https://hub.oxen.ai/api/repos/your-username/my-dataset/file/main/images/cat.png?oxen_expires=1798050989&oxen_signature=k3Vd9..."
+}
+```
+
+`oxen_expires` is the Unix time the link stops working. After that, a link to a private file answers
+`404`. Sign the file again to get a new one.
+
+<Warning>
+Anyone who has the link can download the file until it expires, so share it as carefully as the file.
+</Warning>
+
+### Links to a branch end at its next commit
+
+A link signed for a branch covers the commit the branch points to at that moment. In a private
+repository, any new commit on the branch, even one that leaves the file alone, ends the link before
+its hour is up. To get the full
+hour on a branch that's still changing, sign the file by commit ID instead. The branch's current
+commit is `branch.commit_id` in the response of:
+
+```bash
+curl -H "Authorization: Bearer $OXEN_API_KEY" \
+  "https://hub.oxen.ai/api/repos/your-username/my-dataset/branches/main"
+```
+
+### Errors
+
+| Status | Cause |
+| --- | --- |
+| `404` | The repository doesn't exist or your key can't read it (the two look the same), or the branch or commit doesn't exist. |
+
+Signing doesn't check that the file exists. A link to a missing file answers `404` when you open it.
+
+## Download part of a file
+
+```
+GET /api/repos/{namespace}/{repo_name}/file/{resource}
+```
+
+Send a `Range` header to get one range of bytes, for example to seek in a video or resume a download.
+It works on temporary links too.
+
+```bash
+curl -D - -o clip.part -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H "Range: bytes=0-1023" \
+  "https://hub.oxen.ai/api/repos/your-username/my-dataset/file/main/videos/clip.mp4"
+```
+
+The response is `206 Partial Content`, with headers like these:
+
+```
+content-type: video/mp4
+content-length: 1024
+content-range: bytes 0-1023/20971520
+accept-ranges: bytes
+etag: "9f3a1c77b2e4d8a6013f5c2e7a94bd10"
+```
+
+`bytes=1024-` asks for everything from byte 1024 on, and `bytes=-1024` for the last 1024 bytes.
+
+| Request | Response |
+| --- | --- |
+| One range that starts inside the file | `206` with that part, cut off at the end of the file |
+| A range that starts past the end of the file | `416`, with the file's size in `Content-Range: bytes */20971520` |
+| Several ranges, or a `Range` that can't be parsed | `200` with the whole file |
+| `HEAD` with a `Range` | `200` with the whole file's headers and no body |
+
+A `HEAD` request to the same path returns the file's size, type, and ETag without downloading it.
+
+## Skip a download you already have
+
+The `ETag` header is a hash of the file's contents, in double quotes. It changes only when the contents
+do, so the same file has the same ETag on every branch and commit. Keep it with your copy, quotes
+included, and send it back in `If-None-Match`:
+
+```bash
+curl -D - -o clip-new.mp4 -H "Authorization: Bearer $OXEN_API_KEY" \
+  -H 'If-None-Match: "9f3a1c77b2e4d8a6013f5c2e7a94bd10"' \
+  "https://hub.oxen.ai/api/repos/your-username/my-dataset/file/main/videos/clip.mp4"
+```
+
+If your copy is current, the response is `304 Not Modified` with no body. If the file changed, it's
+`200` with the new contents and a new ETag.
+
+To resume a download safely, send the ETag in `If-Range` along with `Range`. You get the `206` part
+only if the file is still the one you started, and otherwise a `200` with the whole new file, so you
+never join bytes from two versions.
+
+## Resized images and video thumbnails
+
+A request for a resized image (`width` or `height`) or a video thumbnail (`thumbnail=true`) returns a
+copy made from the file. A copy has no `ETag` or `Accept-Ranges`, and ignores `Range`: you get the
+whole copy with a `200`. A `HEAD` for a copy that hasn't been made yet has no `Content-Length`.

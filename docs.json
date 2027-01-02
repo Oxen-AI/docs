@@ -154,7 +154,9 @@
             "pages": [
               "http-api/index",
               "http-api/example",
-              "http-api/large-file-upload"
+              "http-api/large-file-upload",
+              "http-api/file-downloads",
+              "http-api/users-and-repositories"
             ]
           }
         ]
