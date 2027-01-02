@@ -56,10 +56,10 @@ Some calls take up to 2 minutes, and Codex gives up after 1 by default. Add `too
 
 Cursor, the Claude API, scripts, and CI [connect with an API key](/getting-started/mcp-api-key).
 
-Apps that sign in are listed in your account settings under **Connected apps**, where you can revoke their access.
+If you're an editor or admin of an Oxen team, you also pick whether the app can use your own account, the team's, or both. To change that later, connect it again. **Connected apps** in your account settings shows what each app can use, and you can revoke its access there.
 
 <Warning>
-The agent can change files in any project you can write to, and its generations are charged to your credits, or to a team's in the team's projects. [Set a spending limit](/getting-started/mcp-tools-and-settings#limit-spending) before you let an agent run unattended.
+The agent can change files in the project it works in. If you connected more than one account, that's any private project in them. Its generations are charged to your credits, or to a team's in the team's projects. [Set a spending limit](/getting-started/mcp-tools-and-settings#limit-spending) before you let an agent run unattended.
 </Warning>
 
 ## 2. Make an image
@@ -72,7 +72,7 @@ Using Oxen, find a cheap image model and tell me what one image costs. Wait for 
 
 Say "Oxen" at least the first time. Codex and some other agents have an image tool of their own, and they use it unless you name ours.
 
-Your picture is saved in your playground in the [Workbench](https://www.oxen.ai/ai/workbench), and your agent can give you a link that opens it. To have your agent work somewhere else, [choose a project](/getting-started/mcp-tools-and-settings#choose-a-project).
+Your picture is saved in your playground in the [Workbench](https://www.oxen.ai/ai/workbench), or in your team's if you connected only the team. If you connected both, your agent asks which to use. It can also give you a link that opens the picture. To have your agent work somewhere else, [choose a project](/getting-started/mcp-tools-and-settings#choose-a-project).
 
 If your app can't connect, see [Troubleshooting](/getting-started/mcp-troubleshooting).
 
