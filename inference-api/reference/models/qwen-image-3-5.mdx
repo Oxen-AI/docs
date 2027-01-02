@@ -1,31 +1,32 @@
 ---
-title: "Qwen Image Edit Max"
-description: "Multi-image editing, up to 3 references"
+title: "Qwen Image 3.5"
+description: "10-image editing, consistent edits, transparent PNG"
 ---
 
 <CardGroup cols={1}>
-  <Card title="Try Qwen Image Edit Max in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=qwen-image-edit-max">
+  <Card title="Try Qwen Image 3.5 in the Workbench" icon="flask" href="https://www.oxen.ai/ai/workbench?model=qwen-image-3-5">
     Run this model interactively, tune parameters, and compare outputs.
   </Card>
 </CardGroup>
 
-**Model ID:** `qwen-image-edit-max`
+**Model ID:** `qwen-image-3-5`
 
-Qwen Image Edit Max is Alibaba's closed image editing model. It follows natural-language instructions to modify, restyle, or combine up to three input images while preserving the identity of people and products.
+Qwen Image 3.5 is Alibaba's unified image generation and editing model built for long iterative edit chains, multi-reference composition, and native transparent PNG output.
 
-The output keeps the aspect ratio of the last input image by default, with total pixels close to 1024x1024, and any side can be set from 512 to 2048 pixels. It can return up to six candidates per call. It suits object removal and replacement, background changes, style transfer, and multi-image composition such as placing a product from one image into a scene from another.
+It generates from text or combines up to 10 reference images in one request with coordinated scale, perspective, and lighting. Consistent edit mode preserves areas outside the requested change across 100+ rounds of iterative editing, and native four-channel RGBA output renders cutouts, logos, icons, and product shots with transparent backgrounds directly. It renders text across dozens of languages and supports agentic prompt rewriting (with web search) alongside reasoning before rendering. Output renders at 1K or 2K; reference images are billed per image on top of the output.
 
 Weights are not published.
 
 | Metric             | Value                  |
 |--------------------|------------------------|
-| Max Resolution     | 2048 per side          |
-| Multilingual       | Yes (Chinese, English) |
+| Context Length     | 4,500 tokens           |
+| Max Resolution     | 2048x2048 (2K)         |
+| Multilingual       | Yes                    |
 
 ## Example request
 
 <Tip>
-  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=qwen-image-edit-max) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
+  Use the [Workbench](https://www.oxen.ai/ai/workbench?model=qwen-image-3-5) as a request builder: configure parameters for this model in the UI, then open the **API** tab to copy the exact cURL or Python call.
 </Tip>
 
 <Tabs>
@@ -43,11 +44,8 @@ Weights are not published.
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer $OXEN_API_KEY" \
           -d '{
-          "model": "qwen-image-edit-max",
-          "prompt": "<prompt>",
-          "input_image": [
-            "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
-          ]
+          "model": "qwen-image-3-5",
+          "prompt": "<prompt>"
         }'
         ```
 
@@ -62,11 +60,54 @@ Weights are not published.
                 "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
             },
             json={
-                "model": "qwen-image-edit-max",
+                "model": "qwen-image-3-5",
+                "prompt": "<prompt>"
+            },
+        )
+        response.raise_for_status()
+        print(response.json())
+        ```
+
+        </CodeGroup>
+
+      </Tab>
+      <Tab title="Basic parameters">
+
+        <CodeGroup>
+
+        ```bash cURL
+        curl -X POST https://hub.oxen.ai/api/ai/images/edit \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer $OXEN_API_KEY" \
+          -d '{
+          "model": "qwen-image-3-5",
+          "prompt": "<prompt>",
+          "input_image": [
+            "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
+          ],
+          "force_rgba": false,
+          "consistent_edit": false
+        }'
+        ```
+
+        ```python Python
+        import os
+        import requests
+
+        response = requests.post(
+            "https://hub.oxen.ai/api/ai/images/edit",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+            },
+            json={
+                "model": "qwen-image-3-5",
                 "prompt": "<prompt>",
                 "input_image": [
                     "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
-                ]
+                ],
+                "force_rgba": false,
+                "consistent_edit": false
             },
         )
         response.raise_for_status()
@@ -85,14 +126,19 @@ Weights are not published.
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer $OXEN_API_KEY" \
           -d '{
-          "model": "qwen-image-edit-max",
+          "model": "qwen-image-3-5",
           "prompt": "<prompt>",
           "input_image": [
             "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
           ],
+          "force_rgba": false,
+          "consistent_edit": false,
           "aspect_ratio": "auto",
+          "resolution": "2K",
           "num_images": 1,
-          "enable_prompt_expansion": true,
+          "enable_prompt_expansion": false,
+          "prompt_extend_mode": "agent",
+          "enable_thinking": true,
           "watermark": false
         }'
         ```
@@ -108,14 +154,19 @@ Weights are not published.
                 "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
             },
             json={
-                "model": "qwen-image-edit-max",
+                "model": "qwen-image-3-5",
                 "prompt": "<prompt>",
                 "input_image": [
                     "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
                 ],
+                "force_rgba": false,
+                "consistent_edit": false,
                 "aspect_ratio": "auto",
+                "resolution": "2K",
                 "num_images": 1,
-                "enable_prompt_expansion": true,
+                "enable_prompt_expansion": false,
+                "prompt_extend_mode": "agent",
+                "enable_thinking": true,
                 "watermark": false
             },
         )
@@ -144,11 +195,8 @@ Weights are not published.
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer $OXEN_API_KEY" \
           -d '{
-          "model": "qwen-image-edit-max",
-          "prompt": "<prompt>",
-          "input_image": [
-            "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
-          ]
+          "model": "qwen-image-3-5",
+          "prompt": "<prompt>"
         }' | jq -r '.generations[0].generation_id')
 
         # Poll until the generation reaches a terminal status.
@@ -179,11 +227,85 @@ Weights are not published.
             "https://hub.oxen.ai/api/ai/queue",
             headers=HEADERS,
             json={
-                "model": "qwen-image-edit-max",
+                "model": "qwen-image-3-5",
+                "prompt": "<prompt>"
+            },
+        )
+        enqueue.raise_for_status()
+        generation_id = enqueue.json()["generations"][0]["generation_id"]
+
+        while True:
+            data = requests.get(
+                f"https://hub.oxen.ai/api/ai/queue/{generation_id}",
+                headers=HEADERS,
+            ).json()
+            if data["status"] in {"succeeded", "failed", "cancelled"}:
+                break
+            time.sleep(5)
+
+        if data["status"] == "succeeded":
+            print(f"Result: {data['result_url']}")
+        else:
+            print(f"Generation {data['status']}: {data.get('error_message')}")
+        ```
+
+        </CodeGroup>
+
+      </Tab>
+      <Tab title="Basic parameters">
+
+        <CodeGroup>
+
+        ```bash cURL
+        # Enqueue, capture the generation id.
+        GEN_ID=$(curl -s -X POST https://hub.oxen.ai/api/ai/queue \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer $OXEN_API_KEY" \
+          -d '{
+          "model": "qwen-image-3-5",
+          "prompt": "<prompt>",
+          "input_image": [
+            "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
+          ],
+          "force_rgba": false,
+          "consistent_edit": false
+        }' | jq -r '.generations[0].generation_id')
+
+        # Poll until the generation reaches a terminal status.
+        while true; do
+          STATUS=$(curl -s -H "Authorization: Bearer $OXEN_API_KEY" \
+            "https://hub.oxen.ai/api/ai/queue/$GEN_ID" | jq -r '.status')
+          echo "Status: $STATUS"
+          case $STATUS in succeeded|failed|cancelled) break;; esac
+          sleep 5
+        done
+
+        # Print the result.
+        curl -s -H "Authorization: Bearer $OXEN_API_KEY" \
+          "https://hub.oxen.ai/api/ai/queue/$GEN_ID" | jq .
+        ```
+
+        ```python Python
+        import os
+        import time
+        import requests
+
+        HEADERS = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['OXEN_API_KEY']}",
+        }
+
+        enqueue = requests.post(
+            "https://hub.oxen.ai/api/ai/queue",
+            headers=HEADERS,
+            json={
+                "model": "qwen-image-3-5",
                 "prompt": "<prompt>",
                 "input_image": [
                     "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
-                ]
+                ],
+                "force_rgba": false,
+                "consistent_edit": false
             },
         )
         enqueue.raise_for_status()
@@ -217,14 +339,19 @@ Weights are not published.
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer $OXEN_API_KEY" \
           -d '{
-          "model": "qwen-image-edit-max",
+          "model": "qwen-image-3-5",
           "prompt": "<prompt>",
           "input_image": [
             "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
           ],
+          "force_rgba": false,
+          "consistent_edit": false,
           "aspect_ratio": "auto",
+          "resolution": "2K",
           "num_images": 1,
-          "enable_prompt_expansion": true,
+          "enable_prompt_expansion": false,
+          "prompt_extend_mode": "agent",
+          "enable_thinking": true,
           "watermark": false
         }' | jq -r '.generations[0].generation_id')
 
@@ -256,14 +383,19 @@ Weights are not published.
             "https://hub.oxen.ai/api/ai/queue",
             headers=HEADERS,
             json={
-                "model": "qwen-image-edit-max",
+                "model": "qwen-image-3-5",
                 "prompt": "<prompt>",
                 "input_image": [
                     "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
                 ],
+                "force_rgba": false,
+                "consistent_edit": false,
                 "aspect_ratio": "auto",
+                "resolution": "2K",
                 "num_images": 1,
-                "enable_prompt_expansion": true,
+                "enable_prompt_expansion": false,
+                "prompt_extend_mode": "agent",
+                "enable_thinking": true,
                 "watermark": false
             },
         )
@@ -306,11 +438,8 @@ Weights are not published.
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer $OXEN_API_KEY" \
           -d '{
-          "model": "qwen-image-edit-max",
-          "prompt": "<prompt>",
-          "input_image": [
-            "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
-          ]
+          "model": "qwen-image-3-5",
+          "prompt": "<prompt>"
         }' | jq -r '.generations[0].generation_id')
 
         # Stream the SSE channel, grab the data line that follows a
@@ -338,11 +467,83 @@ Weights are not published.
             "https://hub.oxen.ai/api/ai/queue",
             headers={**AUTH, "Content-Type": "application/json"},
             json={
-                "model": "qwen-image-edit-max",
+                "model": "qwen-image-3-5",
+                "prompt": "<prompt>"
+            },
+        )
+        enqueue.raise_for_status()
+        generation_id = enqueue.json()["generations"][0]["generation_id"]
+
+        with requests.get(
+            "https://hub.oxen.ai/api/events",
+            headers=AUTH,
+            stream=True,
+        ) as stream:
+            event_name = None
+            for line in stream.iter_lines(decode_unicode=True):
+                if line.startswith("event: "):
+                    event_name = line.removeprefix("event: ")
+                elif line.startswith("data: ") and event_name == "media_generation_completed":
+                    payload = json.loads(line.removeprefix("data: "))
+                    if payload.get("generation_id") == generation_id:
+                        print(payload)
+                        break
+        ```
+
+        </CodeGroup>
+
+      </Tab>
+      <Tab title="Basic parameters">
+
+        <CodeGroup>
+
+        ```bash cURL
+        # Enqueue, capture the generation id.
+        GEN_ID=$(curl -s -X POST https://hub.oxen.ai/api/ai/queue \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer $OXEN_API_KEY" \
+          -d '{
+          "model": "qwen-image-3-5",
+          "prompt": "<prompt>",
+          "input_image": [
+            "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
+          ],
+          "force_rgba": false,
+          "consistent_edit": false
+        }' | jq -r '.generations[0].generation_id')
+
+        # Stream the SSE channel, grab the data line that follows a
+        # media_generation_completed event for our id, and pretty-print it.
+        curl -sN -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/events \
+          | awk -v id="$GEN_ID" '
+            /^event: media_generation_completed$/ { expect=1; next }
+            /^data: / && expect {
+              payload = substr($0, 7)
+              if (index(payload, "\"generation_id\":\"" id "\"")) { print payload; exit }
+              expect = 0
+            }
+          ' | jq .
+        ```
+
+        ```python Python
+        import json
+        import os
+        import requests
+
+        API_KEY = os.environ["OXEN_API_KEY"]
+        AUTH = {"Authorization": f"Bearer {API_KEY}"}
+
+        enqueue = requests.post(
+            "https://hub.oxen.ai/api/ai/queue",
+            headers={**AUTH, "Content-Type": "application/json"},
+            json={
+                "model": "qwen-image-3-5",
                 "prompt": "<prompt>",
                 "input_image": [
                     "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
-                ]
+                ],
+                "force_rgba": false,
+                "consistent_edit": false
             },
         )
         enqueue.raise_for_status()
@@ -377,14 +578,19 @@ Weights are not published.
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer $OXEN_API_KEY" \
           -d '{
-          "model": "qwen-image-edit-max",
+          "model": "qwen-image-3-5",
           "prompt": "<prompt>",
           "input_image": [
             "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
           ],
+          "force_rgba": false,
+          "consistent_edit": false,
           "aspect_ratio": "auto",
+          "resolution": "2K",
           "num_images": 1,
-          "enable_prompt_expansion": true,
+          "enable_prompt_expansion": false,
+          "prompt_extend_mode": "agent",
+          "enable_thinking": true,
           "watermark": false
         }' | jq -r '.generations[0].generation_id')
 
@@ -413,14 +619,19 @@ Weights are not published.
             "https://hub.oxen.ai/api/ai/queue",
             headers={**AUTH, "Content-Type": "application/json"},
             json={
-                "model": "qwen-image-edit-max",
+                "model": "qwen-image-3-5",
                 "prompt": "<prompt>",
                 "input_image": [
                     "https://hub.oxen.ai/api/repos/elau/assets/file/main/bloxy/bloxy_cropped_512x512.png"
                 ],
+                "force_rgba": false,
+                "consistent_edit": false,
                 "aspect_ratio": "auto",
+                "resolution": "2K",
                 "num_images": 1,
-                "enable_prompt_expansion": true,
+                "enable_prompt_expansion": false,
+                "prompt_extend_mode": "agent",
+                "enable_thinking": true,
                 "watermark": false
             },
         )
@@ -456,7 +667,7 @@ Weights are not published.
 The [models endpoint](/inference-api/reference/models/overview) returns the full model object, including its `json_request_schema`.
 
 ```bash
-curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/qwen-image-edit-max
+curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/qwen-image-3-5
 ```
 
 ## Request parameters
@@ -465,16 +676,21 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `prompt` | `string` | &mdash; | Text prompt describing the image to generate, or the edit to apply. Use @Image1, @Image2, etc. to reference the input images. |
-| `input_image` | `array<string>` | &mdash; | Input images to edit or combine. The output keeps the aspect ratio of the last image unless an aspect ratio is chosen. Reference them in the prompt as @Image1, @Image2, etc. Up to 3 images. |
+| `prompt` | `string` | &mdash; | Describe the image to generate or the edit to apply, referencing inputs as @Image1, @Image2, and so on. |
 
 ### Optional parameters
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
+| `input_image` | `array<string>` | &mdash; | Reference images to edit or combine. |
+| `force_rgba` | `boolean` | `false` | Render with a transparent alpha channel where the prompt requests it. |
+| `consistent_edit` | `boolean` | `false` | Keep everything outside the requested edit unchanged across rounds. |
 | `aspect_ratio` | `string` | `"auto"` | Aspect Ratio One of: auto, 16:9, 9:16, 1:1, 4:3, 3:4. |
-| `num_images` | `integer` | `1` | Number of images to generate, 1 to 6. Only the first is returned; all are billed. Range: 1 – 6. |
-| `enable_prompt_expansion` | `boolean` | `true` | Let the model rewrite the prompt with more detail before rendering. Turn off for tighter control over the wording. |
-| `negative_prompt` | `string` | &mdash; | What to keep out of the image. Up to 500 characters. |
-| `seed` | `integer` | &mdash; | Seed for reproducible generation, 0 to 2147483647. Results can still vary between runs. |
+| `resolution` | `string` | `"2K"` | Resolution One of: 1K, 2K. |
+| `num_images` | `integer` | `1` | Number of images to generate. Range: 1 – 6. |
+| `enable_prompt_expansion` | `boolean` | `false` | Rewrite the prompt with more detail before rendering; turn off for image edits. |
+| `prompt_extend_mode` | `string` | `"agent"` | Agent uses reasoning and web search to expand the prompt; Direct runs faster. One of: agent, direct. |
+| `enable_thinking` | `boolean` | `true` | Reason about the prompt before rendering for better layout and detail, at higher latency. |
 | `watermark` | `boolean` | `false` | Add an AI-generated watermark in the bottom-right corner. |
+| `image_size` | `object` | &mdash; | Pixel dimensions sent to Alibaba, looked up from aspect_ratio and resolution in the size table below. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

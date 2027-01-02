@@ -462,4 +462,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `frames_per_second` | `number` | `24` | Frames per second of the generated video. Range: 1 – 60. |
 | `video_quality` | `string` | `"high"` | The quality preset of the generated video. One of: low, medium, high, maximum. |
 | `negative_prompt` | `string` | &mdash; | The negative prompt to steer generation away from. |
-| `seed` | `integer` | &mdash; | Random seed for reproducibility. If None, a random seed is chosen. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

@@ -89,4 +89,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `exclude_styles` | `string` | &mdash; | Styles the song should avoid, separated by commas. |
-| `seed` | `integer` | &mdash; | Optional seed. The same seed and plan give more consistent results, though not identical ones. Range: 0 – 2147483647. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. Range: -∞ – 2147483647. |

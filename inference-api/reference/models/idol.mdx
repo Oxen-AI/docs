@@ -206,6 +206,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `num_gaussians` | `integer` | `262144` | Number of points in the splat. Range: 32768 – 1048576. |
 | `num_inference_steps` | `integer` | `50` | More steps add detail but take longer. Range: 1 – 50. |
 | `guidance_scale` | `number` | `3` | How closely the result follows the image. Range: 0 – 10. |
-| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. |
 | `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
 | `enable_splat_glb` | `boolean` | `false` | Also return the splat as a GLB file. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

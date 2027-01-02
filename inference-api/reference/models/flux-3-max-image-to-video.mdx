@@ -641,4 +641,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `duration` | `integer` | `5` | Length of the generated video. Range: 5 – 20. |
 | `generate_audio` | `boolean` | `true` | Generate synchronized audio for the video. |
 | `reasoning_level` | `string` | `"high"` | How much effort the model spends expanding the prompt before generating. High follows the prompt more closely; low returns faster. One of: low, high. |
-| `seed` | `integer` | &mdash; | Random seed. A random seed is selected when omitted. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

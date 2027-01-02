@@ -202,7 +202,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
-| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. |
 | `ss_guidance_strength` | `number` | `7.5` | How closely the overall shape follows the image. Range: 0 – 10. |
 | `ss_sampling_steps` | `integer` | `12` | Steps for the overall shape. More is slower. Range: 1 – 50. |
 | `slat_guidance_strength` | `number` | `3` | How closely the details follow the image. Range: 0 – 10. |
@@ -210,3 +209,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `mesh_simplify` | `number` | `0.95` | How much to simplify the mesh. Range: 0.9 – 0.98. |
 | `texture_size` | `integer` | `1024` | Texture detail. One of: 512, 1024, 2048. |
 | `multiimage_algo` | `string` | `"stochastic"` | How the images are combined. One of: stochastic, multidiffusion. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

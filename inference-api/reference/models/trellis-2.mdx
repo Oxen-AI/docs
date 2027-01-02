@@ -202,7 +202,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. |
 | `resolution` | `integer` | `1024` | Output detail. Higher is slower. One of: 512, 1024, 1536. |
 | `ss_guidance_strength` | `number` | `7.5` | How closely the overall shape follows the image. Range: 0 – 10. |
 | `ss_guidance_rescale` | `number` | `0.7` | Reduces artifacts in the overall shape. Range: 0 – 1. |
@@ -231,3 +230,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `uv_unwrap_refine_iterations` | `integer` | `0` | More passes make cleaner texture islands. Range: 0 – 10. |
 | `uv_unwrap_global_iterations` | `integer` | `1` | More passes make more even texture islands. Range: 1 – 10. |
 | `uv_unwrap_smooth_strength` | `number` | `1` | Smooths texture seams. Range: 0 – 10. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

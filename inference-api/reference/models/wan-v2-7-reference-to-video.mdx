@@ -695,4 +695,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `negative_prompt` | `string` | &mdash; | What to keep out of the video. Up to 500 characters. |
 | `prompt_extend` | `boolean` | `true` | Let the model expand short prompts. Adds processing time. |
 | `watermark` | `boolean` | `false` | Add an AI-generated watermark in the bottom-right corner. |
-| `seed` | `integer` | &mdash; | Seed for reproducible generation. Range: 0 – 2147483647. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. Range: -∞ – 2147483647. |

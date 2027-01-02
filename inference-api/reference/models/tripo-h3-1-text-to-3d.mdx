@@ -205,11 +205,11 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `face_limit` | `integer` | &mdash; | Maximum number of faces in the mesh. Leave empty to let the model decide. Range: 1000 – 2000000. |
 | `texture` | `boolean` | `true` | Generate textures. |
 | `pbr` | `boolean` | `true` | Add realistic material maps. Turns on textures. |
-| `model_seed` | `integer` | &mdash; | Use the same seed to repeat the shape. |
-| `image_seed` | `integer` | &mdash; | Use the same seed to repeat the reference image. |
-| `texture_seed` | `integer` | &mdash; | Use the same seed to repeat the texture. |
 | `texture_quality` | `string` | `"standard"` | Texture detail. One of: standard, detailed. |
 | `geometry_quality` | `string` | `"standard"` | Shape detail. One of: standard, detailed. |
 | `auto_size` | `boolean` | `false` | Scale the model to real-world size. |
 | `quad` | `boolean` | `false` | Use four-sided faces instead of triangles. |
 | `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
+| `image_seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |
+| `model_seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |
+| `texture_seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

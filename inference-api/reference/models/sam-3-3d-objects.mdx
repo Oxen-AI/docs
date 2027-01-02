@@ -205,7 +205,7 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
 | `mask_urls` | `array<string>` | &mdash; | Mask marking the object to reconstruct. |
 | `box_prompts` | `array<object>` | `[]` | Box around the object to reconstruct. |
-| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. |
 | `pointmap_url` | `string` | &mdash; | Depth data to improve the reconstruction. |
 | `detection_threshold` | `number` | &mdash; | Lower finds more objects but less precisely. Range: 0.1 – 1. |
 | `export_textured_glb` | `boolean` | `false` | Bake textures instead of vertex colors. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

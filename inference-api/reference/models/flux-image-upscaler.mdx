@@ -425,4 +425,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `upscale_factor` | `number` | `2` | How much to enlarge the image. Cost follows the output area, so 4x costs roughly four times 2x. Range: 1 – 4. |
 | `creativity` | `number` | `0.3` | How far the model may depart from the source. Low values restore detail conservatively, high values invent new texture. Range: 0 – 1. |
 | `num_inference_steps` | `integer` | `20` | Number of denoising steps. More steps refine detail and take longer. Range: 4 – 50. |
-| `seed` | `integer` | &mdash; | Random seed. Set for reproducible output. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

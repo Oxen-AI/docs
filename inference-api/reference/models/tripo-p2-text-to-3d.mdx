@@ -202,12 +202,9 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `negative_prompt` | `string` | &mdash; | What to keep out of the model. |
-| `image_seed` | `integer` | &mdash; | Use the same seed to repeat the reference image. |
-| `model_seed` | `integer` | &mdash; | Use the same seed to repeat the shape. |
 | `face_limit` | `integer` | &mdash; | Maximum number of faces in the mesh. Leave empty to let the model decide. Range: 48 – 50000. |
 | `texture` | `boolean` | `true` | Generate textures. |
 | `pbr` | `boolean` | `true` | Add realistic material maps. Turns on textures. |
-| `texture_seed` | `integer` | &mdash; | Use the same seed to repeat the texture. |
 | `texture_quality` | `string` | `"standard"` | Texture detail. One of: fast, standard, detailed, extreme. |
 | `texture_version` | `string` | &mdash; | Texture model version. Fast quality needs the newest. One of: v3.5-20260815, v3.0-20250812, v2.5-20250123. |
 | `delight` | `boolean` | `true` | Remove lighting from the image before texturing. |
@@ -216,3 +213,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `export_orientation` | `string` | &mdash; | Which way the model faces. One of: +x, -x, -y, +y. |
 | `quad` | `boolean` | `false` | Use four-sided faces instead of triangles. |
 | `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
+| `image_seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |
+| `model_seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |
+| `texture_seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

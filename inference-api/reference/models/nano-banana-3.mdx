@@ -123,11 +123,11 @@ Images can be grounded in Google Web Search and Google Image Search for factual 
           ],
           "aspect_ratio": "16:9",
           "resolution": "2K",
+          "output_format": "png",
           "background": "auto",
           "google_search": false,
           "image_search": false,
-          "thinking_level": "medium",
-          "output_format": "png"
+          "thinking_level": "medium"
         }'
         ```
 
@@ -149,11 +149,11 @@ Images can be grounded in Google Web Search and Google Image Search for factual 
                 ],
                 "aspect_ratio": "16:9",
                 "resolution": "2K",
+                "output_format": "png",
                 "background": "auto",
                 "google_search": false,
                 "image_search": false,
-                "thinking_level": "medium",
-                "output_format": "png"
+                "thinking_level": "medium"
             },
         )
         response.raise_for_status()
@@ -328,11 +328,11 @@ Images can be grounded in Google Web Search and Google Image Search for factual 
           ],
           "aspect_ratio": "16:9",
           "resolution": "2K",
+          "output_format": "png",
           "background": "auto",
           "google_search": false,
           "image_search": false,
-          "thinking_level": "medium",
-          "output_format": "png"
+          "thinking_level": "medium"
         }' | jq -r '.generations[0].generation_id')
 
         # Poll until the generation reaches a terminal status.
@@ -370,11 +370,11 @@ Images can be grounded in Google Web Search and Google Image Search for factual 
                 ],
                 "aspect_ratio": "16:9",
                 "resolution": "2K",
+                "output_format": "png",
                 "background": "auto",
                 "google_search": false,
                 "image_search": false,
-                "thinking_level": "medium",
-                "output_format": "png"
+                "thinking_level": "medium"
             },
         )
         enqueue.raise_for_status()
@@ -559,11 +559,11 @@ Images can be grounded in Google Web Search and Google Image Search for factual 
           ],
           "aspect_ratio": "16:9",
           "resolution": "2K",
+          "output_format": "png",
           "background": "auto",
           "google_search": false,
           "image_search": false,
-          "thinking_level": "medium",
-          "output_format": "png"
+          "thinking_level": "medium"
         }' | jq -r '.generations[0].generation_id')
 
         # Stream the SSE channel, grab the data line that follows a
@@ -598,11 +598,11 @@ Images can be grounded in Google Web Search and Google Image Search for factual 
                 ],
                 "aspect_ratio": "16:9",
                 "resolution": "2K",
+                "output_format": "png",
                 "background": "auto",
                 "google_search": false,
                 "image_search": false,
-                "thinking_level": "medium",
-                "output_format": "png"
+                "thinking_level": "medium"
             },
         )
         enqueue.raise_for_status()
@@ -655,8 +655,8 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `input_image` | `array<string>` | &mdash; | Optional reference image(s) to edit or combine. Leave empty to generate from the prompt alone. Reference them in the prompt as @Image1, @Image2, etc. |
 | `aspect_ratio` | `string` | `"16:9"` | Aspect Ratio One of: auto, 1:1, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3, 4:5, 5:4, 21:9, 4:1, 1:4, 8:1, 1:8. |
 | `resolution` | `string` | `"2K"` | Resolution One of: 1K, 2K, 4K, 8K. |
+| `output_format` | `string` | `"png"` | SVG returns an editable file with named layers and live text, billed by the tokens it uses. One of: png, jpeg, svg. |
 | `background` | `string` | `"auto"` | Transparent renders the image with an alpha channel. Auto makes the background transparent when the prompt asks for it. One of: auto, transparent, opaque. |
 | `google_search` | `boolean` | `false` | Use live web results for current facts. |
 | `image_search` | `boolean` | `false` | Use Google images as visual references. |
 | `thinking_level` | `string` | `"medium"` | Higher levels handle complex scenes but run slower and cost more. One of: minimal, medium, high. |
-| `output_format` | `string` | `"png"` | SVG returns an editable file with named layers and live text, billed by the tokens it uses. One of: png, svg. |

@@ -462,7 +462,7 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `image_size` | `string` | `"optimize_for_quality"` | Image size for the generated image One of: optimize_for_quality, optimize_for_speed. |
 | `num_inference_steps` | `integer` | `30` | Number of denoising steps. Recommended range is 28-50, and lower number of steps produce lower quality outputs, faster. Range: 1 – 50. |
 | `guidance` | `number` | `3` | Guidance for generated image. Lower values can give more realistic images. Good values to try are 2, 2.5, 3 and 3.5 Range: 0 – 10. |
-| `seed` | `integer` | &mdash; | Random seed. Set for reproducible generation |
 | `output_format` | `string` | `"jpg"` | Format of the output images One of: webp, jpg, png. |
 | `output_quality` | `integer` | `80` | Quality when saving the output images, from 0 to 100. 100 is best quality, 0 is lowest quality. Not relevant for .png outputs Range: 0 – 100. |
 | `disable_safety_checker` | `boolean` | `false` | Disable safety checker for generated images. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

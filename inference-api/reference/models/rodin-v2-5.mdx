@@ -199,7 +199,6 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `input_images` | `array<string>` | &mdash; | Images of the object. Leave empty to generate from the prompt. |
 | `tier` | `string` | `"Gen-2.5-High"` | Generation quality. Higher is more detailed. One of: Gen-2.5-Minimum, Gen-2.5-Extreme-Low, Gen-2.5-Low, Gen-2.5-Medium, Gen-2.5-High, Gen-2.5-Extreme-High. |
 | `use_original_alpha` | `boolean` | `false` | Keep the image's transparency. |
-| `seed` | `integer` | &mdash; | Use the same seed to repeat a result. Range: 0 – 65535. |
 | `geometry_file_format` | `string` | `"glb"` | File type of the model. One of: glb, usdz, fbx, obj, stl. |
 | `material` | `string` | `"All"` | Material style, or none for geometry only. One of: PBR, Shaded, All, None. |
 | `quality_mesh_option` | `string` | `"Auto"` | Mesh detail and face type. One of: Auto, 4K Quad, 8K Quad, 18K Quad, 50K Quad, 100K Quad, 200K Quad, 2K Triangle, 20K Triangle, 50K Triangle, 150K Triangle, 500K Triangle, 1M Triangle, 2M Triangle. |
@@ -211,3 +210,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `TAPose` | `boolean` | `false` | Pose characters in a T-pose or A-pose. |
 | `preview_render` | `boolean` | `false` | Also return a preview image. |
 | `enable_safety_checker` | `boolean` | `true` | Check inputs for unsafe content. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. Range: -∞ – 65535. |

@@ -470,7 +470,7 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `aspect_ratio` | `string` | `"16:9"` | Aspect Ratio One of: 1:1, 16:9, 21:9, 3:2, 2:3, 4:5, 5:4, 3:4, 4:3, 9:16, 9:21, match_input_image. |
 | `num_inference_steps` | `integer` | `28` | Number of inference steps Range: 4 – 50. |
 | `guidance` | `number` | `2.5` | Guidance scale for generation Range: 0 – 10. |
-| `seed` | `integer` | &mdash; | Random seed for reproducible generation. Leave blank for random. |
 | `output_format` | `string` | `"webp"` | Output image format One of: webp, jpg, png. |
 | `output_quality` | `integer` | `80` | Quality when saving the output images, from 0 to 100. 100 is best quality, 0 is lowest quality. Not relevant for .png outputs Range: 0 – 100. |
 | `disable_safety_checker` | `boolean` | `false` | Disable NSFW safety checker |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |

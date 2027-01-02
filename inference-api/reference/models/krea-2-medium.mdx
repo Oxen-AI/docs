@@ -604,4 +604,4 @@ curl -H "Authorization: Bearer $OXEN_API_KEY" https://hub.oxen.ai/api/ai/models/
 | `aspect_ratio` | `string` | `"1:1"` | Shape of the generated image. One of: 1:1, 4:3, 3:2, 16:9, 2.35:1, 4:5, 3:4, 2:3, 9:16. |
 | `creativity` | `string` | `"low"` | How far the model may depart from the prompt. 'raw' follows it most literally; 'high' invents the most. One of: raw, low, medium, high. |
 | `strength` | `number` | `0.99` | How much to change the input image, from 0 (keep it) to 1 (replace it). Only applies when an input image is supplied. Range: 0 – 1. |
-| `seed` | `integer` | &mdash; | Random seed for reproducibility. |
+| `seed` | `integer` | &mdash; | Set a fixed seed for reproducible output. |
